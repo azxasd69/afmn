@@ -440,10 +440,10 @@ def cmd_publish(args) -> int:
     if args.indexer:
         base = args.indexer.rstrip("/")
         token = args.token or load_config(home).get("ingest_token", "")
-        put_json(base + "/afm/v0.1/manifests/" + cid, manifest, token)
+        put_json(base + "/v0.1/manifests/" + cid, manifest, token)
         if args.upload:
-            put_bytes(base + "/afm/v0.1/blobs/" + artifact, data, token)
-        announce(base + "/afm/v0.1/messages", base, manifest, artifact, seed, token)
+            put_bytes(base + "/v0.1/blobs/" + artifact, data, token)
+        announce(base + "/v0.1/messages", base, manifest, artifact, seed, token)
         print("объявлено: %s" % base)
     return 0
 
@@ -528,7 +528,7 @@ def cmd_reindex(args) -> int:
 
 def cmd_search(args) -> int:
     base = args.indexer.rstrip("/")
-    query = "/afm/v0.1/search?" + "q=" + (args.query or "") + "&limit=" + str(args.limit)
+    query = "/v0.1/search?" + "q=" + (args.query or "") + "&limit=" + str(args.limit)
     if args.kind:
         query += "&kind=" + args.kind
     data = http_json(base + query)

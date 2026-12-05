@@ -92,7 +92,7 @@
                  |  afmn.tech (VPS)  |
                  |  nginx 80/443             |
                  |   /            -> portal  |
-                 |   /afm/v0.1/*  -> indexer |  127.0.0.1:8081
+                 |   /v0.1/*     -> indexer |  127.0.0.1:8081
                  |   /blob/*      -> seed    |  127.0.0.1:8082
                  |   /snapshots/* -> static   |
                  +------------+--------------+
@@ -144,9 +144,9 @@
 | Путь | Назначение | Ограничения |
 |---|---|---|
 | `/` | каталог и карточки | статика, кеш 5 минут |
-| `/afm/v0.1/messages` | приём `ANNOUNCE` | POST, тело до 256 КБ, 10 запросов в секунду на IP |
-| `/afm/v0.1/search` | поиск | GET, до 50 результатов, кеш 30 секунд |
-| `/afm/v0.1/manifest/<cid>` | манифест по CID | GET, проксируется в индексер |
+| `/v0.1/messages` | приём `ANNOUNCE` | POST, тело до 256 КБ, 10 запросов в секунду на IP |
+| `/v0.1/search` | поиск | GET, до 50 результатов, кеш 30 секунд |
+| `/v0.1/manifest/<cid>` | манифест по CID | GET, проксируется в индексер |
 | `/snapshots/<name>` | подписанные снимки | статика, диапазон дат |
 | `/blob/<cid>` | байты | GET и HEAD, `Range`, до 8 ГБ, кеш 1 ГБ |
 | `/.well-known/afm.json` | паспорт узла | ключ индексеров, версия, conformance |
@@ -362,7 +362,7 @@ DHT и BitTorrent возвращаются на этапе P3, когда ест
 **LLM без установки.** Агенту достаточно URL: сначала манифест, потом байты.
 
 ```text
-GET https://afmn.tech/afm/v0.1/manifest/<cid>
+GET https://afmn.tech/v0.1/manifest/<cid>
 GET https://afmn.tech/blob/<cid>
 ```
 
@@ -786,19 +786,22 @@ P4.4 Метрики и обратная связь.
 
 ## 11. Состояние размещения на 06.12.2026
 
-Пилотный узел размещён на VPS по разрешению владельца и переведён на эталонную реализацию на Rust (ADR-0013).
+Проект работает на единственном адресе `https://afmn.tech/`. Узел размещён на VPS по разрешению владельца и переведён на эталонную реализацию на Rust (ADR-0013), прежний путь `testib.ru/afm` снят 06.12.2026.
 
 | Параметр | Значение |
 |---|---|
-| Публичный адрес | `https://testib.ru/afm/`, временный до переключения на `afmn.tech` |
-| Служба | `afm-indexer`, пользователь `afm`, `127.0.0.1:8081` |
+| Публичный адрес | `https://afmn.tech/`, единственный адрес проекта; `www` перенаправляется на apex |
+| DNS | A-записи `@` и `www` -> `91.188.222.193`, NS `ns1.reg.ru` и `ns2.reg.ru`, TTL 86400 |
+| TLS | Let's Encrypt на `afmn.tech` и `www.afmn.tech`, продление `certbot.timer`, HSTS 31536000 |
+| Служба | `afm-indexer`, пользователь `afm`, `127.0.0.1:8081`, без префикса пути |
 | Бинарь | `/opt/afm/bin/afm-indexer`, статическая сборка `x86_64-unknown-linux-musl`, 1,3 МБ |
 | Код | исходники в `src/crates/afm-indexer`, прежний Python-пилот `tools/pilot/afm.py` оставлен для сверки |
 | Данные | `/var/lib/afm`: `config.json`, `keys/author.ed25519`, `manifests/`, `blobs/` |
 | DID узла | `did:key:z6MkvfyH15rK45jB99555GtpdSWDtq4uyez7WrN2uj26NiDj` |
 | Память службы | 272 КБ при трёх артефактах, свободно 1087 МБ |
-| Резервная копия | `/root/afm-backup-20261206-020109`: данные, юнит, `afm.py`, файл окружения |
-| Изменение nginx | маршрут `/afm/` без снятия префикса, резервная копия `/root/testib.ru.conf.bak-20261206-005130` |
+| Provider record | `/.well-known/afm.json`, подпись ключом узла, срок 7 дней, обновление `afm-well-known.timer` ежедневно в 04:17 MSK |
+| nginx | `/etc/nginx/sites-available/afmn.tech`: 80 ACME и 301, 443 www -> apex, 443 apex -> проксирование узла |
+| Резервные копии | `/root/afm-backup-20261206-020109` (данные, юнит, `afm.py`, окружение), `/root/testib.ru.conf.bak-afm*` (правки конфига testib.ru) |
 
 Маршруты узла: `GET /`, `/healthz`, `/health`, `/v0.1/search`, `/v0.1/manifest/<cid>`, `/artifact/<cid>`, `/blob/<cid>` с Range, `/spec`, `/snapshot`, `/search`; запись - `PUT /v0.1/manifests/<cid>`, `PUT /v0.1/blobs/<cid>`, `POST /announce` с заголовком `X-AFM-Token`. Токен берётся из `AFM_TOKEN` в `/etc/afm/env`.
 
@@ -808,8 +811,8 @@ P4.4 Метрики и обратная связь.
 - `pilot-status` 0.1.0, манифест `bagaaiera25lg62moweoii7c6lkb3fouzfyt22ijs5ccgwjt75gkkhi6sqbga`, 2142 байта;
 - `afmn-node` 1.1.0, манифест `bagaaieralhaww3o6ypwkb7tdvkbtqbpofi7duyfu4edtzcmry423nc5jgk4a`, 951 байт.
 
-Проверено снаружи: портал 200, `healthz` 200, спецификация 200, страница артефакта 200, блоб 200, `Range` 206, `PUT` без токена 403, запись с токеном 201, снимок индекса проверяется ключом узла (`afm check-snapshot`). Портал PerfTest отвечает 200, служба не перезапускалась.
+Проверено снаружи 06.12.2026: портал 200 и ссылки без префикса, `healthz` 200, `/spec` 200, страница артефакта 200, блоб 200, `Range` 206, `PUT` без токена 403, запись с токеном 201, снимок индекса проверяется ключом узла (`afm check-snapshot`), `/.well-known/afm.json` содержит только `https://afmn.tech`. Запрос к `testib.ru/afm` отвечает 404.
 
-Откат: восстановить `/etc/systemd/system/afm-indexer.service` из `/root/afm-backup-20261206-020109`, вернуть данные при необходимости, выполнить `systemctl daemon-reload` и `systemctl restart afm-indexer`.
+Откат правок адреса: восстановить `/etc/nginx/sites-available/testib.ru` из `/root/testib.ru.conf.bak-afm*` и юнит из `/root/afm-backup-20261206-020109`, затем `systemctl daemon-reload` и `systemctl reload nginx`.
 
-Осталось до полноценного P1: DNS и TLS на `afmn.tech`, второй узел-зеркало, корпус 100-150 артефактов, лимиты частоты на nginx и решение по лицензии проекта.
+Осталось до полноценного P1: второй узел-зеркало, корпус 100-150 артефактов, лимиты частоты на nginx, почта `afmn.tech` (MX, SPF, DKIM, DMARC) и решение по лицензии проекта.

@@ -33,7 +33,7 @@ python3 tools/pilot/afm.py serve --home ./node --port 8081
 ## Публикация на удалённый узел
 
 ```bash
-python3 tools/pilot/afm.py publish file.md --home ./node --indexer https://testib.ru/afm \
+python3 tools/pilot/afm.py publish file.md --home ./node --indexer https://afmn.tech \
   --token <ingest-token> --upload
 ```
 
@@ -48,7 +48,7 @@ python3 tools/pilot/afm.py publish file.md --home ./node --indexer https://testi
 | Данные узла | `/var/lib/afm` (ключи, манифесты, блобы, `index.db`) |
 | Токен приёма | `/etc/afm/token`, переменная в `/etc/afm/env` |
 | Служба | `afm-indexer.service`, пользователь `afm`, порт `127.0.0.1:8081` |
-| Публичный адрес | `https://testib.ru/afm/` (nginx, префикс без снятия) |
+| Публичный адрес | `https://afmn.tech/` (единственный адрес проекта) |
 
 Служба работает в песочнице systemd: `ProtectSystem=strict`, `ProtectHome=yes`, `NoNewPrivileges=yes`, `MemoryMax=256M`, запись только в `/var/lib/afm` и `/var/log/afm`.
 
@@ -56,9 +56,9 @@ python3 tools/pilot/afm.py publish file.md --home ./node --indexer https://testi
 
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py"
-curl -sS https://testib.ru/afm/healthz
-curl -sS "https://testib.ru/afm/v0.1/search?q=afm"
-curl -sS -H "Range: bytes=0-15" https://testib.ru/afm/blob/<artifact-cid>
+curl -sS https://afmn.tech/healthz
+curl -sS "https://afmn.tech/v0.1/search?q=afm"
+curl -sS -H "Range: bytes=0-15" https://afmn.tech/blob/<artifact-cid>
 ```
 
 ## Ограничения
@@ -73,7 +73,7 @@ curl -sS -H "Range: bytes=0-15" https://testib.ru/afm/blob/<artifact-cid>
 
 ```bash
 systemctl disable --now afm-indexer
-cp /root/testib.ru.conf.bak-<ts> /etc/nginx/sites-available/testib.ru
+cp /root/afm-backup-<ts>/afm-indexer.service /etc/systemd/system/afm-indexer.service
 nginx -t && systemctl reload nginx
 rm -rf /opt/afm /var/lib/afm /etc/afm /etc/systemd/system/afm-indexer.service
 userdel afm

@@ -90,7 +90,7 @@ cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --
 
 Проверка узла без сети: `afm-indexer --home <каталог> --self-test`.
 
-Деплой на VPS: `tools\vps\vps.py put <бинарь> /root/afm-indexer.new`, затем установка в `/opt/afm/bin/afm-indexer` и `systemctl restart afm-indexer`; юнит и данные - в резервной копии `/root/afm-backup-<метка>` (ADR-0013). Проверка после деплоя: `GET /afm/healthz`, `GET /afm/snapshot` и `afm check-snapshot`, `Range` на блобе, `PUT` без токена 403.
+Деплой на VPS: `tools\vps\vps.py put <бинарь> /root/afm-indexer.new`, затем установка в `/opt/afm/bin/afm-indexer` и `systemctl restart afm-indexer`; юнит и данные - в резервной копии `/root/afm-backup-<метка>` (ADR-0013). Проверка после деплоя: `GET https://afmn.tech/healthz`, `GET /afm/snapshot` и `afm check-snapshot`, `Range` на блобе, `PUT` без токена 403.
 
 ## Безопасность
 

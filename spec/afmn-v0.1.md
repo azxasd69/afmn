@@ -432,7 +432,7 @@ Nostr, Matrix и другие каналы MAY использоваться дл
 
 | Привязка | Формат |
 |---|---|
-| HTTP | `POST /afm/v0.1/messages`, `GET /afm/v0.1/search` |
+| HTTP | `POST /v0.1/messages`, `GET /v0.1/search`; префикс развёртывания MAY добавляться и не входит в контракт |
 | libp2p | Протокол `/afm/0.1.0` |
 | Nostr | Kind 1063 для файлов, replaceable-события для имён |
 | Matrix | События комнаты с типом `org.afm.message` |

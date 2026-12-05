@@ -81,12 +81,12 @@ class PilotTests(unittest.TestCase):
             thread.start()
             try:
                 base = "http://127.0.0.1:%d" % port
-                with urlopen(base + "/afm/v0.1/search?q=pilot", timeout=5) as response:
+                with urlopen(base + "/v0.1/search?q=pilot", timeout=5) as response:
                     data = json.loads(response.read().decode("utf-8"))
                 self.assertEqual(data["total"], 1)
                 self.assertEqual(data["items"][0]["name"], "pilot-note")
 
-                with urlopen(base + "/afm/v0.1/manifest/" + cid, timeout=5) as response:
+                with urlopen(base + "/v0.1/manifest/" + cid, timeout=5) as response:
                     served = json.loads(response.read().decode("utf-8"))
                 self.assertEqual(afm.verify_manifest(served), cid)
 

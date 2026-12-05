@@ -15,7 +15,7 @@ import afm  # noqa: E402
 
 HOME = Path("/var/lib/afm")
 SPEC_CID = "bagaaieracptcih3bkqcfignt2u2ryaxgoj2uy2vuxml4qymymtshwnxav2dq"
-TRANSPORTS = ["https://afmn.tech", "https://testib.ru/afm"]
+TRANSPORTS = ["https://afmn.tech"]
 OUT = Path("/var/www/sites/afmn.tech/.well-known/afm.json")
 TAG = "afm-provider-v0.1"
 

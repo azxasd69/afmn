@@ -18,7 +18,7 @@
 | Прежнее имя | AFM, Agent File Mesh, отменено |
 | Прежний рекомендуемый домен | `agentfilemesh.dev`, не регистрировался |
 
-`afmn.tech` становится каноническим адресом портала, документации и `/.well-known/afm.json`. Домен привязан к VPS 06.12.2026; прежний адрес `https://testib.ru/afm/` сохранён как зеркало. Почта `security@afmn.tech` и `hello@afmn.tech` появится после настройки записей MX, SPF, DKIM и DMARC.
+`afmn.tech` становится каноническим адресом портала, документации и `/.well-known/afm.json`. Домен привязан к VPS 06.12.2026; прежний путь `testib.ru/afm` снят, портал и API работают только на `https://afmn.tech/`. Почта `security@afmn.tech` и `hello@afmn.tech` появится после настройки записей MX, SPF, DKIM и DMARC.
 
 ## 2. Почему AFMN, а не AFM
 
