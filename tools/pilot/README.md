@@ -1,4 +1,4 @@
-# Пилотный узел AFM
+# Пилотный узел AFMN
 
 Временный узел на Python для проверки протокола на реальных файлах. Не эталонная реализация, см. `docs/decisions/ADR-0010-pilot-python.md`.
 
@@ -41,7 +41,7 @@ python3 tools/pilot/afm.py publish file.md --home ./node --indexer https://testi
 | Что | Где |
 |---|---|
 | Код | `/opt/afm/afm.py` |
-| Спецификация для страницы `/spec` | `/opt/afm/spec/afm-v0.1.md` |
+| Спецификация для страницы `/spec` | `/opt/afm/spec/afmn-v0.1.md` |
 | Данные узла | `/var/lib/afm` (ключи, манифесты, блобы, `index.db`) |
 | Токен приёма | `/etc/afm/token`, переменная в `/etc/afm/env` |
 | Служба | `afm-indexer.service`, пользователь `afm`, порт `127.0.0.1:8081` |

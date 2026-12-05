@@ -38,4 +38,4 @@
 
 - [Схема манифеста](../../spec/schemas/manifest.schema.json)
 - [Пример манифеста](../../examples/manifest.example.json)
-- [Спецификация](../../spec/afm-v0.1.md)
+- [Спецификация](../../spec/afmn-v0.1.md)

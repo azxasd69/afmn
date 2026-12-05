@@ -1,4 +1,4 @@
-# Инструменты AFM
+# Инструменты AFMN
 
 ## validate_manifest.py
 

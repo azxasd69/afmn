@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:afm:schema:manifest:0.1",
-  "title": "AFM manifest",
-  "description": "Подписанное описание артефакта AFM версии 0.1.",
+  "title": "AFMN manifest",
+  "description": "Подписанное описание артефакта AFMN версии 0.1.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,7 +24,7 @@
     "afm": {
       "type": "string",
       "const": "0.1",
-      "description": "Версия формата AFM."
+      "description": "Версия формата AFMN."
     },
     "artifact": {
       "type": "string",

@@ -1,7 +1,7 @@
-# Реализация AFM на Rust
+# Реализация AFMN на Rust
 
 **Статус:** Stage 1, локальное ядро и CLI собраны; сетевой слой не начат.
-**Связь:** `spec/afm-v0.1.md`, `docs/02-architecture.md`, `PLAN.md`, `docs/decisions/ADR-0005-rust-core.md`.
+**Связь:** `spec/afmn-v0.1.md`, `docs/02-architecture.md`, `PLAN.md`, `docs/decisions/ADR-0005-rust-core.md`.
 
 ## Состав
 
@@ -76,5 +76,5 @@ afm fetch <artifact-cid> --home .\node --out copy.md
 
 - Нет сети, индексера и поиска: это Stage 2.
 - Нет DHT, BitTorrent и Tor.
-- Нет описания формата локального хранилища в спецификации: AFM-109 открыт.
+- Нет описания формата локального хранилища в спецификации: AFMN-109 открыт.
 - Нет CI и сборки релиза; тесты запускаются локально.
