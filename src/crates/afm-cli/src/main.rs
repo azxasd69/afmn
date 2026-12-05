@@ -69,7 +69,7 @@ fn usage() {
     println!("  afm dht-ping [--node HOST:PORT]");
     println!("  afm dht-get CID");
     println!("  afm dht-announce CID --port PORT");
-    println!("  afm merge URL [URL ...] [--kind T] [--tag T] [--limit N]");
+    println!("  afm merge URL|FILE [URL|FILE ...] [--kind T] [--tag T] [--limit N]");
     println!("  afm id [--home DIR]");
 }
 
@@ -390,14 +390,23 @@ fn cmd_merge(args: &[String]) -> Result<()> {
     let mut sources = Vec::new();
     let mut unreachable = 0usize;
     let mut errors = Vec::new();
-    for url in urls {
-        match http_get(url)
-            .and_then(|body| serde_json::from_str::<Value>(&body).map_err(|error| anyhow!(error)))
-        {
+    for source in urls {
+        let parsed = if source.starts_with("http://") || source.starts_with("https://") {
+            http_get(source).and_then(|body| {
+                serde_json::from_str::<Value>(&body).map_err(|error| anyhow!(error))
+            })
+        } else {
+            std::fs::read_to_string(source)
+                .map_err(|error| anyhow!(error))
+                .and_then(|body| {
+                    serde_json::from_str::<Value>(&body).map_err(|error| anyhow!(error))
+                })
+        };
+        match parsed {
             Ok(value) => sources.push(value),
             Err(error) => {
                 unreachable += 1;
-                errors.push(format!("{url}: {error}"));
+                errors.push(format!("{source}: {error}"));
             }
         }
     }
@@ -424,9 +433,9 @@ fn cmd_merge(args: &[String]) -> Result<()> {
 }
 
 fn http_get(url: &str) -> Result<String> {
-    let rest = url
-        .strip_prefix("http://")
-        .ok_or_else(|| anyhow!("пока поддерживается только http://"))?;
+    let rest = url.strip_prefix("http://").ok_or_else(|| {
+        anyhow!("поддерживается только http://; для https скачайте снимок и передайте файл")
+    })?;
     let (authority, path) = match rest.find('/') {
         Some(index) => (&rest[..index], &rest[index..]),
         None => (rest, "/"),

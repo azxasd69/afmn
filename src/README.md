@@ -48,7 +48,7 @@ afm check-snapshot FILE
 afm dht-ping [--node HOST:PORT]
 afm dht-get CID
 afm dht-announce CID --port PORT
-afm merge URL [URL ...] [--kind T] [--tag T] [--limit N]
+afm merge URL|FILE [URL|FILE ...] [--kind T] [--tag T] [--limit N]
 afm id [--home DIR]
 ```
 
@@ -89,7 +89,7 @@ POST /announce            объявление манифеста, нужен X-
 
 Токен задаётся флагом `--token` или переменной `AFM_TOKEN`; без него запись запрещена (403), чтение открыто. Срок снимка - `--ttl`, по умолчанию 900 секунд. Демонстрационная проверка: `afm-indexer --self-test`.
 
-`--dht-announce-port PORT` включает фоновое объявление всех CID в BitTorrent DHT при старте и каждые `--dht-interval` секунд (по умолчанию 1800). На afmn.tech порт 443.
+`--dht-announce-port PORT` включает фоновое объявление всех CID в BitTorrent DHT при старте и каждые `--dht-interval` секунд (по умолчанию 1800). На afmn.tech порт 443. Второй экземпляр с `--prefix /mirror` работает как зеркало на `https://afmn.tech/mirror/` и подписывает снимки своим ключом.
 
 ## Что проверено
 
