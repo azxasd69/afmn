@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:afm:schema:manifest:0.1",
+  "title": "AFM manifest",
+  "description": "Подписанное описание артефакта AFM версии 0.1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "afm",
+    "artifact",
+    "kind",
+    "name",
+    "version",
+    "media_type",
+    "size",
+    "chunk_root",
+    "chunk_size",
+    "license",
+    "author",
+    "created_at",
+    "signatures"
+  ],
+  "properties": {
+    "afm": {
+      "type": "string",
+      "const": "0.1",
+      "description": "Версия формата AFM."
+    },
+    "artifact": {
+      "type": "string",
+      "minLength": 10,
+      "description": "CIDv1 артефакта (base32, обычно bafk...).",
+      "pattern": "^b[a-z2-7]{10,}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "prompt",
+        "skill",
+        "tool",
+        "dataset",
+        "model",
+        "eval",
+        "code",
+        "document",
+        "media",
+        "container",
+        "other"
+      ],
+      "description": "Тип артефакта."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+      "description": "Машинное имя артефакта.",
+      "maxLength": 128
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-.+][0-9A-Za-z.-]+)?$",
+      "description": "Версия в формате semver."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Человекочитаемое описание."
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+        "maxLength": 64
+      },
+      "description": "Теги для поиска."
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri",
+      "description": "Страница проекта."
+    },
+    "media_type": {
+      "type": "string",
+      "minLength": 3,
+      "description": "MIME-тип артефакта.",
+      "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]{0,63}/[a-z0-9][a-z0-9!#$&^_.+-]{0,127}$"
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Размер артефакта в байтах."
+    },
+    "chunk_root": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Корень дерева Меркла (64 hex-символа SHA-256 в нижнем регистре)."
+    },
+    "chunk_size": {
+      "type": "integer",
+      "const": 262144,
+      "description": "Размер куска в байтах."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Лицензия или unknown."
+    },
+    "author": {
+      "type": "string",
+      "minLength": 3,
+      "description": "DID или did:key автора.",
+      "pattern": "^did:[a-z0-9]+:[A-Za-z0-9._:%-]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Время создания манифеста, UTC."
+    },
+    "requires": {
+      "$ref": "#/$defs/requires",
+      "description": "Требования к среде."
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance",
+      "description": "Происхождение и сборка."
+    },
+    "safety": {
+      "$ref": "#/$defs/safety",
+      "description": "Метки безопасности."
+    },
+    "access": {
+      "type": "string",
+      "enum": [
+        "public",
+        "unlisted",
+        "token",
+        "encrypted"
+      ],
+      "default": "public",
+      "description": "Режим доступа."
+    },
+    "mirrors": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      },
+      "description": "URI и транспорты, где доступен артефакт."
+    },
+    "deprecated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Признак устаревания."
+    },
+    "replaces": {
+      "type": "string",
+      "minLength": 10,
+      "description": "CID предыдущей версии.",
+      "pattern": "^b[a-z2-7]{10,}$"
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/signature"
+      },
+      "description": "Подписи манифеста."
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Расширения, не входящие в ядро."
+    }
+  },
+  "$defs": {
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Требуемая среда исполнения."
+        },
+        "models": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": "Совместимые модели или семейства."
+        },
+        "tools": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": "Требуемые инструменты."
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ориентир по памяти."
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "format": "uri",
+          "description": "Исходный репозиторий или страница."
+        },
+        "commit": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Коммит или тег сборки."
+        },
+        "build": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Идентификатор сборки."
+        },
+        "sbom": {
+          "type": "string",
+          "minLength": 10,
+          "description": "CID SBOM.",
+          "pattern": "^b[a-z2-7]{10,}$"
+        },
+        "reproducible": {
+          "type": "boolean",
+          "description": "Признак воспроизводимой сборки."
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "malware": {
+          "type": "string",
+          "enum": [
+            "clean",
+            "suspicious",
+            "malicious",
+            "unknown"
+          ]
+        },
+        "pii": {
+          "type": "string",
+          "enum": [
+            "none",
+            "possible",
+            "contains",
+            "unknown"
+          ]
+        },
+        "prompt_injection": {
+          "type": "string",
+          "enum": [
+            "none",
+            "warn",
+            "high",
+            "unknown"
+          ]
+        },
+        "content_rating": {
+          "type": "string",
+          "enum": [
+            "general",
+            "sensitive",
+            "adult",
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protected",
+        "signature"
+      ],
+      "properties": {
+        "protected": {
+          "type": "string",
+          "minLength": 10,
+          "description": "base64url-заголовок подписи."
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 10,
+          "description": "base64url-подпись."
+        }
+      }
+    }
+  }
+}

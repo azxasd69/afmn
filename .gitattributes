@@ -1,0 +1,17 @@
+# Правила переводов строк для репозитория AFM.
+# Текстовые файлы хранятся и выгружаются с LF, как требует .editorconfig.
+* text=auto eol=lf
+
+# Явно бинарные форматы: не пытаться нормализовать.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

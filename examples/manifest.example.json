@@ -1,0 +1,60 @@
+{
+  "afm": "0.1",
+  "artifact": "bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4",
+  "kind": "skill",
+  "name": "pdf-extract",
+  "version": "2.1.0",
+  "description": "Извлечение текста и таблиц из PDF с проверкой страниц и цитат.",
+  "tags": [
+    "pdf",
+    "extraction",
+    "ocr"
+  ],
+  "homepage": "https://example.org/afm/pdf-extract",
+  "media_type": "application/zip",
+  "size": 123456,
+  "chunk_root": "f0528212a7915c1995303c17fbf48a461c4d00a9e72ad1cad8c72a8cd704b4da",
+  "chunk_size": 262144,
+  "license": "MIT",
+  "author": "did:key:z6MkkREn5ASbqs7TK5xFqcYb6iv29MdHK3aTHWoJbuJ5FRL9",
+  "created_at": "2026-12-05T10:00:00Z",
+  "requires": {
+    "runtime": "python>=3.11",
+    "models": [
+      "any"
+    ],
+    "tools": [
+      "pdfium"
+    ],
+    "memory_mb": 512
+  },
+  "provenance": {
+    "source": "https://example.org/repos/pdf-extract",
+    "commit": "v2.1.0",
+    "build": "reproducible-v1",
+    "sbom": "bagaaieraktiafoynymxd5e7emql77xphjl5ibztb7tspu7ithi6sa2b75liq",
+    "reproducible": true
+  },
+  "safety": {
+    "malware": "clean",
+    "pii": "none",
+    "prompt_injection": "warn",
+    "content_rating": "general",
+    "notes": "Содержит текстовые инструкции, не исполнять как код."
+  },
+  "access": "public",
+  "mirrors": [
+    "https://cdn.example.org/afm/bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4",
+    "magnet:?xt=urn:btih:abcdef1234567890abcdef1234567890abcdef12",
+    "http://exampleexampleexample.onion/afm/bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4",
+    "http://example.i2p/afm/bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4"
+  ],
+  "deprecated": false,
+  "extensions": {},
+  "signatures": [
+    {
+      "protected": "eyJhbGciOiJFZDI1NTE5IiwiY3JlYXRlZCI6IjIwMjYtMTItMDVUMTA6MDA6MDBaIiwia2lkIjoiZGlkOmtleTp6Nk1ra1JFbjVBU2JxczdUSzV4RnFjWWI2aXYyOU1kSEszYVRIV29KYnVKNUZSTDkjejZNa2tSRW41QVNicXM3VEs1eEZxY1liNml2MjlNZEhLM2FUSFdvSmJ1SjVGUkw5In0",
+      "signature": "FmOlKAJ-0lTrawNNgkYwA7sJIA9Jv_YYDqczgYuZOJ7R7MMQrJCVPGVf17PaOoS-Z9Mk_LPUi74gIxLMkgN_DQ"
+    }
+  ]
+}
