@@ -82,6 +82,15 @@ cargo fmt --check
 ```
 
 В агентской оболочке задавать короткий каталог артефактов, иначе длинный путь ломает линковку: `CARGO_TARGET_DIR=D:\dev\cache\afm-target`.
+Сборка узла под Linux (в WSL, статически):
+
+```bash
+cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --target x86_64-unknown-linux-musl -p afm-indexer
+```
+
+Проверка узла без сети: `afm-indexer --home <каталог> --self-test`.
+
+Деплой на VPS: `tools\vps\vps.py put <бинарь> /root/afm-indexer.new`, затем установка в `/opt/afm/bin/afm-indexer` и `systemctl restart afm-indexer`; юнит и данные - в резервной копии `/root/afm-backup-<метка>` (ADR-0013). Проверка после деплоя: `GET /afm/healthz`, `GET /afm/snapshot` и `afm check-snapshot`, `Range` на блобе, `PUT` без токена 403.
 
 ## Безопасность
 

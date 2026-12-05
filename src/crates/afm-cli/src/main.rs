@@ -35,6 +35,7 @@ fn run() -> Result<()> {
         "provider" => cmd_provider(rest),
         "check-provider" => cmd_check_provider(rest),
         "snapshot" => cmd_snapshot(rest),
+        "check-snapshot" => cmd_check_snapshot(rest),
         "merge" => cmd_merge(rest),
         "id" => cmd_id(rest),
         "help" | "--help" | "-h" => {
@@ -59,6 +60,7 @@ fn usage() {
     println!("  afm provider CID --transport URL [--transport URL] [--ttl SECONDS] [--home DIR]");
     println!("  afm check-provider FILE");
     println!("  afm snapshot [--ttl SECONDS] [--home DIR]");
+    println!("  afm check-snapshot FILE");
     println!("  afm merge URL [URL ...] [--kind T] [--tag T] [--limit N]");
     println!("  afm id [--home DIR]");
 }
@@ -277,6 +279,21 @@ fn cmd_snapshot(args: &[String]) -> Result<()> {
     }
     let value = snapshot::build(&did, &entries, ttl, &key)?;
     println!("{}", serde_json::to_string_pretty(&value)?);
+    Ok(())
+}
+
+fn cmd_check_snapshot(args: &[String]) -> Result<()> {
+    let path = args
+        .first()
+        .filter(|item| !item.starts_with("--"))
+        .ok_or_else(|| anyhow!("нужен путь к снимку"))?;
+    let value: Value = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+    let verified = snapshot::verify(&value, &now_rfc3339())?;
+    println!("indexer: {}", verified.indexer);
+    println!("created: {}", verified.created);
+    println!("expires: {}", verified.expires);
+    println!("записей: {}", verified.entries.len());
+    println!("подпись: ok");
     Ok(())
 }
 

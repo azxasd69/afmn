@@ -786,26 +786,30 @@ P4.4 Метрики и обратная связь.
 
 ## 11. Состояние размещения на 06.12.2026
 
-Пилотный узел размещён на VPS по разрешению владельца.
+Пилотный узел размещён на VPS по разрешению владельца и переведён на эталонную реализацию на Rust (ADR-0013).
 
 | Параметр | Значение |
 |---|---|
 | Публичный адрес | `https://testib.ru/afm/`, временный до переключения на `afmn.tech` |
 | Служба | `afm-indexer`, пользователь `afm`, `127.0.0.1:8081` |
-| Код | `/opt/afm/afm.py`, спецификация `/opt/afm/spec/afm-v0.1.md` |
-| Имя и код на VPS | AFM, Python-пилот; переключение на AFMN вместе с доменом |
-| Данные | `/var/lib/afm`: ключ, манифесты, блобы, `index.db` |
+| Бинарь | `/opt/afm/bin/afm-indexer`, статическая сборка `x86_64-unknown-linux-musl`, 1,3 МБ |
+| Код | исходники в `src/crates/afm-indexer`, прежний Python-пилот `tools/pilot/afm.py` оставлен для сверки |
+| Данные | `/var/lib/afm`: `config.json`, `keys/author.ed25519`, `manifests/`, `blobs/` |
 | DID узла | `did:key:z6MkvfyH15rK45jB99555GtpdSWDtq4uyez7WrN2uj26NiDj` |
-| Память службы | 13,8 МБ при двух артефактах |
+| Память службы | 272 КБ при трёх артефактах, свободно 1087 МБ |
+| Резервная копия | `/root/afm-backup-20261206-020109`: данные, юнит, `afm.py`, файл окружения |
 | Изменение nginx | маршрут `/afm/` без снятия префикса, резервная копия `/root/testib.ru.conf.bak-20261206-005130` |
 
-Rust-ядро Stage 1 и первые типы Stage 2 собраны в репозитории; пилот остаётся на Python до переноса индексера.
+Маршруты узла: `GET /`, `/healthz`, `/health`, `/v0.1/search`, `/v0.1/manifest/<cid>`, `/artifact/<cid>`, `/blob/<cid>` с Range, `/spec`, `/snapshot`, `/search`; запись - `PUT /v0.1/manifests/<cid>`, `PUT /v0.1/blobs/<cid>`, `POST /announce` с заголовком `X-AFM-Token`. Токен берётся из `AFM_TOKEN` в `/etc/afm/env`.
 
-Опубликованы первые артефакты:
+Опубликованы артефакты:
 
 - `afm-spec` 0.1.0, манифест `bagaaieracptcih3bkqcfignt2u2ryaxgoj2uy2vuxml4qymymtshwnxav2dq`, 24332 байта;
-- `pilot-status` 0.1.0, манифест `bagaaiera25lg62moweoii7c6lkb3fouzfyt22ijs5ccgwjt75gkkhi6sqbga`, 2142 байта.
+- `pilot-status` 0.1.0, манифест `bagaaiera25lg62moweoii7c6lkb3fouzfyt22ijs5ccgwjt75gkkhi6sqbga`, 2142 байта;
+- `afmn-node` 1.1.0, манифест `bagaaieralhaww3o6ypwkb7tdvkbtqbpofi7duyfu4edtzcmry423nc5jgk4a`, 951 байт.
 
-Проверено снаружи: каталог 200, поиск 200, манифест 200, блоб 200, `Range` 206; подпись манифеста и CID скачанного файла сходятся; `PUT` без токена возвращает 403; портал PerfTest отвечает 200, почтовые порты слушают, службы не перезапускались, свободной памяти 1076 МБ.
+Проверено снаружи: портал 200, `healthz` 200, спецификация 200, страница артефакта 200, блоб 200, `Range` 206, `PUT` без токена 403, запись с токеном 201, снимок индекса проверяется ключом узла (`afm check-snapshot`). Портал PerfTest отвечает 200, служба не перезапускалась.
+
+Откат: восстановить `/etc/systemd/system/afm-indexer.service` из `/root/afm-backup-20261206-020109`, вернуть данные при необходимости, выполнить `systemctl daemon-reload` и `systemctl restart afm-indexer`.
 
 Осталось до полноценного P1: DNS и TLS на `afmn.tech`, второй узел-зеркало, корпус 100-150 артефактов, лимиты частоты на nginx и решение по лицензии проекта.

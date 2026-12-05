@@ -1,6 +1,6 @@
 # Реализация AFMN на Rust
 
-**Статус:** Stage 1 закрыт; Stage 2 в работе: provider records, локальный поиск, подписанные снимки индекса и индексер с HTTP API.
+**Статус:** Stage 1 закрыт; Stage 2 в работе: provider records, локальный поиск, подписанные снимки индекса, индексер с HTTP API. Пилотный узел на VPS работает на `afm-indexer` (ADR-0013).
 **Связь:** `spec/afmn-v0.1.md` (приложение A, раздел 7.4), `docs/02-architecture.md`, `PLAN.md`, `docs/decisions/ADR-0005-rust-core.md`, `docs/decisions/ADR-0012-indexer-snapshots.md`.
 
 ## Состав
@@ -8,7 +8,7 @@
 | Крейт | Модули | Ответственность |
 |---|---|---|
 | `afm-core` | `cid`, `chunk`, `util`, `did`, `crypto`, `manifest`, `store`, `discovery`, `index`, `snapshot` | CID, JCS, дерево Меркла, DID, подпись Ed25519, манифест, локальное хранилище, provider records, поиск, снимки индекса |
-| `afm-cli` | `main` | команды `init`, `publish`, `fetch`, `verify`, `cat`, `list`, `search`, `provider`, `check-provider`, `snapshot`, `merge`, `id` |
+| `afm-cli` | `main` | команды `init`, `publish`, `fetch`, `verify`, `cat`, `list`, `search`, `provider`, `check-provider`, `snapshot`, `check-snapshot`, `merge`, `id` |
 | `afm-indexer` | `main` | HTTP-индексер: `health`, `snapshot`, `search`, `manifest`, `announce` |
 
 Зависимости ядра: `serde_json`, `sha2`, `ed25519-dalek`, `bs58`, `base64`, `data-encoding`, `hex`, `getrandom`, `thiserror`. В CLI добавлен `anyhow`.
@@ -44,6 +44,7 @@ afm search [TEXT] [--kind T] [--tag T] [--author DID] [--license L] [--limit N] 
 afm provider CID --transport URL [--transport URL] [--ttl SECONDS] [--home DIR]
 afm check-provider FILE
 afm snapshot [--ttl SECONDS] [--home DIR]
+afm check-snapshot FILE
 afm merge URL [URL ...] [--kind T] [--tag T] [--limit N]
 afm id [--home DIR]
 ```
@@ -91,7 +92,7 @@ POST /announce            объявление манифеста, нужен X-
 - Подпись эталонного `examples/manifest.example.json` проверяется, CID манифеста начинается с `bagaai`.
 - Байты демонстрационного артефакта дают CID `bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4` и `chunk_root` `f0528212a7915c1995303c17fbf48a461c4d00a9e72ad1cad8c72a8cd704b4da`.
 - Подмена поля манифеста, подмена байта, подмена и просрочка provider record и снимка отклоняются.
-- Живой прогон: `announce` без токена 403, с токеном 200, поиск и снимок отдаются, слияние двух индексеров и одного недоступного адреса даёт 2 источника в порядке, 1 с ошибкой и без потери записей.
+- Живой узел: `https://testib.ru/afm/` работает на `afm-indexer`, снимок проверяется командой `afm check-snapshot`, портал и Range отвечают 200 и 206. `announce` без токена 403, с токеном 200, поиск и снимок отдаются, слияние двух индексеров и одного недоступного адреса даёт 2 источника в порядке, 1 с ошибкой и без потери записей.
 - Совместимость с пилотом на Python: обе реализации дают одинаковый CID артефакта и корень для одного файла и проверяют подпись друг друга.
 - Сборка и тесты проверены на чистой копии репозитория без общего каталога артефактов.
 - `cargo clippy --all-targets -- -D warnings` и `cargo fmt --check` проходят.
