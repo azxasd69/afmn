@@ -20,6 +20,10 @@ OK: manifest matches schema
 
 Пилотный узел на Python: `init`, `publish`, `verify`, `serve`, `search`, `reindex`. Описан в `tools/pilot/README.md`; на VPS работает как служба `afm-indexer`. Это временный мост, эталонная реализация - Rust в `src/`.
 
+## pilot/make-well-known.py
+
+Собирает provider record AFM (раздел 7.1) для `https://afmn.tech/.well-known/afm.json`: подписывает его ключом узла (тег `afm-provider-v0.1`) и кладет в каталог сайта. На VPS запускается таймером `afm-well-known.timer` ежедневно в 04:17 MSK, срок записи 7 дней. Пути (`/var/lib/afm`, `/opt/afm`, `/var/www/sites/afmn.tech`) рассчитаны на VPS testib.ru.
+
 ## Планируемые инструменты
 
 - `cid.py` - вычисление CID.
