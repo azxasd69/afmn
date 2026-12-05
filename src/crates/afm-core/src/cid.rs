@@ -1,0 +1,61 @@
+use sha2::{Digest, Sha256};
+
+pub fn sha256(data: &[u8]) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    hasher.update(data);
+    hasher.finalize().into()
+}
+
+/// CIDv1, codec raw (0x55), multihash sha2-256.
+pub fn cid_raw(data: &[u8]) -> String {
+    encode(&[0x01, 0x55, 0x12, 0x20], &sha256(data))
+}
+
+/// CIDv1, codec json (0x0200), multihash sha2-256.
+pub fn cid_json(data: &[u8]) -> String {
+    encode(&[0x01, 0x80, 0x04, 0x12, 0x20], &sha256(data))
+}
+
+fn encode(prefix: &[u8], digest: &[u8; 32]) -> String {
+    let mut bytes = Vec::with_capacity(prefix.len() + digest.len());
+    bytes.extend_from_slice(prefix);
+    bytes.extend_from_slice(digest);
+    let text = data_encoding::BASE32_NOPAD
+        .encode(&bytes)
+        .to_ascii_lowercase();
+    format!("b{text}")
+}
+
+pub fn is_cid(text: &str) -> bool {
+    text.len() > 20
+        && text.starts_with('b')
+        && text[1..]
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || (b'2'..=b'7').contains(&byte))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_file_cid_is_stable() {
+        assert_eq!(
+            cid_raw(b""),
+            "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku"
+        );
+    }
+
+    #[test]
+    fn json_cid_starts_with_bagaai() {
+        assert!(cid_json(b"{}").starts_with("bagaai"));
+    }
+
+    #[test]
+    fn rejects_bad_cid() {
+        assert!(!is_cid("bafkrei"));
+        assert!(!is_cid(
+            "xafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku"
+        ));
+    }
+}

@@ -1,0 +1,188 @@
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+use afm_core::manifest::{self, Meta};
+use afm_core::store::Node;
+use anyhow::{anyhow, Result};
+use serde_json::Value;
+
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("ошибка: {error}");
+        std::process::exit(1);
+    }
+}
+
+fn run() -> Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let Some(command) = args.first() else {
+        usage();
+        return Ok(());
+    };
+    let rest = &args[1..];
+    match command.as_str() {
+        "init" => cmd_init(rest),
+        "publish" => cmd_publish(rest),
+        "verify" => cmd_verify(rest),
+        "cat" => cmd_cat(rest),
+        "fetch" => cmd_cat(rest),
+        "list" => cmd_list(rest),
+        "id" => cmd_id(rest),
+        "help" | "--help" | "-h" => {
+            usage();
+            Ok(())
+        }
+        other => Err(anyhow!("неизвестная команда: {other}")),
+    }
+}
+
+fn usage() {
+    println!("afm 0.1 - локальный узел AFM");
+    println!();
+    println!("  afm init [--home DIR]");
+    println!("  afm publish FILE [--kind TYPE] [--name NAME] [--version V] [--license L]");
+    println!("                 [--description TEXT] [--tags a,b] [--media-type MIME] [--home DIR]");
+    println!("  afm verify FILE | --cid CID [--home DIR]");
+    println!("  afm cat CID [--out FILE] [--home DIR]");
+    println!("  afm fetch CID [--out FILE] [--home DIR]");
+    println!("  afm list [--home DIR]");
+    println!("  afm id [--home DIR]");
+}
+
+fn home(args: &[String]) -> PathBuf {
+    flag(args, "--home")
+        .map(PathBuf::from)
+        .unwrap_or_else(Node::default_home)
+}
+
+fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    args.iter()
+        .position(|item| item == name)
+        .and_then(|index| args.get(index + 1))
+        .map(String::as_str)
+}
+
+fn cmd_init(args: &[String]) -> Result<()> {
+    let node = Node::new(home(args));
+    let did = node.init()?;
+    println!("каталог: {}", node.home().display());
+    println!("DID: {did}");
+    Ok(())
+}
+
+fn cmd_id(args: &[String]) -> Result<()> {
+    let node = Node::new(home(args));
+    println!("{}", node.did()?);
+    Ok(())
+}
+
+fn cmd_publish(args: &[String]) -> Result<()> {
+    let path = args
+        .first()
+        .filter(|item| !item.starts_with("--"))
+        .ok_or_else(|| anyhow!("нужен путь к файлу"))?;
+    let node = Node::new(home(args));
+    let data = std::fs::read(path)?;
+    let default_name = Path::new(path)
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .unwrap_or("artifact")
+        .to_string();
+    let meta = Meta {
+        kind: flag(args, "--kind").unwrap_or("document").to_string(),
+        name: flag(args, "--name").unwrap_or(&default_name).to_string(),
+        version: flag(args, "--version").unwrap_or("0.1.0").to_string(),
+        license: flag(args, "--license").unwrap_or("unknown").to_string(),
+        description: flag(args, "--description").map(str::to_string),
+        tags: flag(args, "--tags")
+            .map(|text| {
+                text.split(',')
+                    .map(str::trim)
+                    .filter(|tag| !tag.is_empty())
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default(),
+        media_type: flag(args, "--media-type").unwrap_or("").to_string(),
+        homepage: flag(args, "--homepage").map(str::to_string),
+    };
+    let did = node.did()?;
+    let key = node.load_key()?;
+    let manifest = manifest::build(&data, &meta, &did)?;
+    let manifest = manifest::sign(manifest, &key, &did)?;
+    let cid = node.save_manifest(&manifest)?;
+    let artifact = manifest["artifact"]
+        .as_str()
+        .ok_or_else(|| anyhow!("в манифесте нет artifact"))?
+        .to_string();
+    node.save_blob(&artifact, &data)?;
+    println!("artifact: {artifact}");
+    println!("manifest: {cid}");
+    println!(
+        "chunk_root: {}",
+        manifest["chunk_root"].as_str().unwrap_or("")
+    );
+    Ok(())
+}
+
+fn cmd_verify(args: &[String]) -> Result<()> {
+    let node = Node::new(home(args));
+    let manifest: Value = if let Some(cid) = flag(args, "--cid") {
+        node.load_manifest(cid)?
+    } else {
+        let path = args
+            .first()
+            .filter(|item| !item.starts_with("--"))
+            .ok_or_else(|| anyhow!("нужен путь к манифесту или --cid"))?;
+        serde_json::from_str(&std::fs::read_to_string(path)?)?
+    };
+    let cid = manifest::verify(&manifest)?;
+    println!("манифест: {cid}");
+    println!("подпись: ok");
+    let artifact = manifest["artifact"].as_str().unwrap_or("");
+    if node.blob_exists(artifact) {
+        let data = node.load_blob(artifact)?;
+        let cid_ok = afm_core::cid::cid_raw(&data) == artifact;
+        let root_ok =
+            afm_core::chunk::root_hex(&data) == manifest["chunk_root"].as_str().unwrap_or("");
+        if cid_ok && root_ok {
+            println!("байты: ok");
+        } else {
+            println!("байты: НЕ СОВПАЛИ");
+            std::process::exit(1);
+        }
+    } else {
+        println!("байты: локально отсутствуют");
+    }
+    Ok(())
+}
+
+fn cmd_cat(args: &[String]) -> Result<()> {
+    let cid = args
+        .first()
+        .filter(|item| !item.starts_with("--"))
+        .ok_or_else(|| anyhow!("нужен CID артефакта"))?;
+    let node = Node::new(home(args));
+    let data = node.load_blob(cid)?;
+    if let Some(out) = flag(args, "--out") {
+        std::fs::write(out, &data)?;
+        println!("записано: {out} ({} байт)", data.len());
+    } else {
+        std::io::stdout().write_all(&data)?;
+    }
+    Ok(())
+}
+
+fn cmd_list(args: &[String]) -> Result<()> {
+    let node = Node::new(home(args));
+    let items = node.list()?;
+    for item in &items {
+        let name = item.get("name").and_then(Value::as_str).unwrap_or("");
+        let version = item.get("version").and_then(Value::as_str).unwrap_or("");
+        let kind = item.get("kind").and_then(Value::as_str).unwrap_or("");
+        let cid = manifest::verify(item).unwrap_or_else(|_| "-".to_string());
+        println!("{name:<28} {version:<10} {kind:<12} {cid}");
+    }
+    println!("всего: {}", items.len());
+    Ok(())
+}
