@@ -1,6 +1,8 @@
 use std::io::Write;
+use std::net::ToSocketAddrs;
 use std::path::{Path, PathBuf};
 
+use afm_core::dht;
 use afm_core::discovery;
 use afm_core::index::{self, Query};
 use afm_core::manifest::{self, Meta};
@@ -36,6 +38,9 @@ fn run() -> Result<()> {
         "check-provider" => cmd_check_provider(rest),
         "snapshot" => cmd_snapshot(rest),
         "check-snapshot" => cmd_check_snapshot(rest),
+        "dht-ping" => cmd_dht_ping(rest),
+        "dht-get" => cmd_dht_get(rest),
+        "dht-announce" => cmd_dht_announce(rest),
         "merge" => cmd_merge(rest),
         "id" => cmd_id(rest),
         "help" | "--help" | "-h" => {
@@ -61,6 +66,9 @@ fn usage() {
     println!("  afm check-provider FILE");
     println!("  afm snapshot [--ttl SECONDS] [--home DIR]");
     println!("  afm check-snapshot FILE");
+    println!("  afm dht-ping [--node HOST:PORT]");
+    println!("  afm dht-get CID");
+    println!("  afm dht-announce CID --port PORT");
     println!("  afm merge URL [URL ...] [--kind T] [--tag T] [--limit N]");
     println!("  afm id [--home DIR]");
 }
@@ -294,6 +302,61 @@ fn cmd_check_snapshot(args: &[String]) -> Result<()> {
     println!("expires: {}", verified.expires);
     println!("записей: {}", verified.entries.len());
     println!("подпись: ok");
+    Ok(())
+}
+
+fn cmd_dht_ping(args: &[String]) -> Result<()> {
+    let mut client = dht::Client::new()?;
+    let answered = client.bootstrap()?;
+    println!("id: {}", client.id_hex());
+    println!(
+        "точек входа ответило: {answered}, узлов в таблице: {}",
+        client.node_count()
+    );
+    if let Some(node) = flag(args, "--node") {
+        let addr = node
+            .to_socket_addrs()?
+            .next()
+            .ok_or_else(|| anyhow!("плохой адрес узла"))?;
+        client.ping(addr)?;
+        println!("ping {addr}: ok");
+    }
+    Ok(())
+}
+
+fn cmd_dht_get(args: &[String]) -> Result<()> {
+    let cid = args
+        .first()
+        .filter(|item| !item.starts_with("--"))
+        .ok_or_else(|| anyhow!("нужен CID"))?;
+    let mut client = dht::Client::new()?;
+    let peers = client.get_peers(cid)?;
+    println!("ключ DHT: {}", dht::infohash_hex(cid));
+    if peers.is_empty() {
+        println!(
+            "провайдеры не найдены, узлов в таблице: {}",
+            client.node_count()
+        );
+    } else {
+        for peer in peers {
+            println!("{peer}");
+        }
+    }
+    Ok(())
+}
+
+fn cmd_dht_announce(args: &[String]) -> Result<()> {
+    let cid = args
+        .first()
+        .filter(|item| !item.starts_with("--"))
+        .ok_or_else(|| anyhow!("нужен CID"))?;
+    let port = flag(args, "--port")
+        .and_then(|value| value.parse::<u16>().ok())
+        .ok_or_else(|| anyhow!("нужен --port"))?;
+    let mut client = dht::Client::new()?;
+    let accepted = client.announce(cid, port)?;
+    println!("ключ DHT: {}", dht::infohash_hex(cid));
+    println!("объявление приняли узлов: {accepted}");
     Ok(())
 }
 
