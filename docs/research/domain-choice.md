@@ -11,12 +11,14 @@
 | Название проекта | AFMN, Agent File Mesh Network |
 | Домен | `afmn.tech`, приобретён |
 | Регистратор | reg.ru, NS `ns1.reg.ru` и `ns2.reg.ru` |
-| DNS | A-запись `95.163.244.138`, парковка регистратора; не VPS |
-| TLS | не выпущен |
+| DNS | A-записи `@` и `www` -> `91.188.222.193` (VPS testib.ru), NS `ns1.reg.ru` и `ns2.reg.ru` |
+| TLS | Let's Encrypt на `afmn.tech` и `www.afmn.tech`, до 05.03.2027, автопродление certbot |
+| Портал | `https://afmn.tech/`, узел `afm-indexer` на `127.0.0.1:8081` |
+| Provider record | `https://afmn.tech/.well-known/afm.json`, подпись ключом узла, обновление ежедневно |
 | Прежнее имя | AFM, Agent File Mesh, отменено |
 | Прежний рекомендуемый домен | `agentfilemesh.dev`, не регистрировался |
 
-`afmn.tech` становится каноническим адресом портала, документации и `/.well-known/afm.json`. Почта `security@afmn.tech` и `hello@afmn.tech` появится после настройки DNS и записей SPF, DKIM, DMARC.
+`afmn.tech` становится каноническим адресом портала, документации и `/.well-known/afm.json`. Домен привязан к VPS 06.12.2026; прежний адрес `https://testib.ru/afm/` сохранён как зеркало. Почта `security@afmn.tech` и `hello@afmn.tech` появится после настройки записей MX, SPF, DKIM и DMARC.
 
 ## 2. Почему AFMN, а не AFM
 
