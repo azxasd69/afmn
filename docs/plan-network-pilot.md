@@ -793,7 +793,7 @@ P4.4 Метрики и обратная связь.
 | Публичный адрес | `https://afmn.tech/`, единственный адрес проекта; `www` перенаправляется на apex |
 | DNS | A-записи `@` и `www` -> `91.188.222.193`, NS `ns1.reg.ru` и `ns2.reg.ru`, TTL 86400 |
 | TLS | Let's Encrypt на `afmn.tech` и `www.afmn.tech`, продление `certbot.timer`, HSTS 31536000 |
-| Служба | `afm-indexer`, пользователь `afm`, `127.0.0.1:8081`, без префикса пути |
+| Служба | `afm-indexer`, пользователь `afm`, `127.0.0.1:8081`, без префикса пути, `--dht-announce-port 443 --dht-interval 1800` |
 | Бинарь | `/opt/afm/bin/afm-indexer`, статическая сборка `x86_64-unknown-linux-musl`, 1,3 МБ |
 | Код | исходники в `src/crates/afm-indexer`, прежний Python-пилот `tools/pilot/afm.py` оставлен для сверки |
 | Данные | `/var/lib/afm`: `config.json`, `keys/author.ed25519`, `manifests/`, `blobs/` |
@@ -810,6 +810,8 @@ P4.4 Метрики и обратная связь.
 - `afm-spec` 0.1.0, манифест `bagaaieracptcih3bkqcfignt2u2ryaxgoj2uy2vuxml4qymymtshwnxav2dq`, 24332 байта;
 - `pilot-status` 0.1.0, манифест `bagaaiera25lg62moweoii7c6lkb3fouzfyt22ijs5ccgwjt75gkkhi6sqbga`, 2142 байта;
 - `afmn-node` 1.1.0, манифест `bagaaieralhaww3o6ypwkb7tdvkbtqbpofi7duyfu4edtzcmry423nc5jgk4a`, 951 байт.
+
+Узел сам объявляет все свои CID в BitTorrent DHT при старте и каждые 30 минут (журнал `dht: <cid> принят N узлами`), поэтому провайдер остаётся находимым без индексеров.
 
 Проверено снаружи 06.12.2026: портал 200 и ссылки без префикса, `healthz` 200, `/spec` 200, страница артефакта 200, блоб 200, `Range` 206, `PUT` без токена 403, запись с токеном 201, снимок индекса проверяется ключом узла (`afm check-snapshot`), `/.well-known/afm.json` содержит только `https://afmn.tech`. Запрос к `testib.ru/afm` отвечает 404.
 

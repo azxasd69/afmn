@@ -3,8 +3,10 @@ use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use afm_core::cid;
+use afm_core::dht;
 use afm_core::index::{self, Query};
 use afm_core::manifest;
 use afm_core::snapshot;
@@ -93,6 +95,13 @@ fn run() -> Result<(), String> {
     let prefix = flag(&args, "--prefix").unwrap_or_default();
     let site = flag(&args, "--site").unwrap_or_else(|| "AFMN pilot".to_string());
     let spec = flag(&args, "--spec").map(PathBuf::from);
+    let announce_port: u16 = flag(&args, "--dht-announce-port")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(0);
+    let announce_interval: u64 = flag(&args, "--dht-interval")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(1800)
+        .max(60);
     let node = Node::new(PathBuf::from(&home));
     node.init().map_err(|error| error.to_string())?;
     let did = node.did().map_err(|error| error.to_string())?;
@@ -115,6 +124,14 @@ fn run() -> Result<(), String> {
         spec,
         site,
     }));
+
+    if announce_port > 0 {
+        let shared = Arc::clone(&state);
+        std::thread::spawn(move || loop {
+            announce_all(&shared, announce_port);
+            std::thread::sleep(Duration::from_secs(announce_interval));
+        });
+    }
 
     if args.iter().any(|item| item == "--self-test") {
         println!("did: {did}");
@@ -153,6 +170,7 @@ fn usage() {
     println!("afm-indexer 0.1 - узел AFMN: индекс, портал, блобы");
     println!("  afm-indexer [--addr 127.0.0.1:8081] [--home DIR] [--ttl SECONDS] [--prefix /afm]");
     println!("              [--spec FILE] [--site NAME] [--token TOKEN] [--self-test]");
+    println!("              [--dht-announce-port PORT] [--dht-interval SECONDS]");
     println!("  публичные маршруты: GET /, /healthz, /v0.1/search, /v0.1/manifest/<cid>,");
     println!("                      /artifact/<cid>, /blob/<cid> с Range, /spec");
     println!("  индекс: GET /health, /snapshot, /search, POST /announce");
@@ -164,6 +182,35 @@ fn build_snapshot(state: &State) -> Result<Value, String> {
     let key = state.node.load_key().map_err(|error| error.to_string())?;
     let entries: Vec<Value> = state.entries.values().cloned().collect();
     snapshot::build(&did, &entries, state.ttl, &key).map_err(|error| error.to_string())
+}
+
+/// Объявляет все CID узла в публичном BitTorrent DHT. Ошибки только логируются:
+/// без DHT узел продолжает работать как обычный индексер.
+fn announce_all(state: &Shared, port: u16) {
+    let cids: Vec<String> = match state.lock() {
+        Ok(guard) => guard.entries.keys().cloned().collect(),
+        Err(_) => return,
+    };
+    if cids.is_empty() {
+        return;
+    }
+    let mut client = match dht::Client::new() {
+        Ok(client) => client,
+        Err(error) => {
+            println!("dht: клиент не создан: {error}");
+            return;
+        }
+    };
+    if let Err(error) = client.bootstrap() {
+        println!("dht: точки входа недоступны: {error}");
+        return;
+    }
+    for cid in cids {
+        match client.announce(&cid, port) {
+            Ok(accepted) => println!("dht: {cid} принят {accepted} узлами"),
+            Err(error) => println!("dht: {cid} не объявлен: {error}"),
+        }
+    }
 }
 
 fn handle(mut stream: TcpStream, state: Shared) -> std::io::Result<()> {
