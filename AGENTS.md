@@ -72,7 +72,16 @@ python -m py_compile tools/validate_manifest.py
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
-Тесты и сборка появятся после Stage 1. До этого не выдумывай команды, которых нет.
+Сборка и тесты Rust-ядра:
+
+```bash
+cargo build
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+```
+
+В агентской оболочке задавать короткий каталог артефактов, иначе длинный путь ломает линковку: `CARGO_TARGET_DIR=D:\dev\cache\afm-target`.
 
 ## Безопасность
 
