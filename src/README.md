@@ -1,14 +1,15 @@
 # Реализация AFMN на Rust
 
-**Статус:** Stage 1 закрыт; Stage 2 начат: типы provider record с подписью и проверкой срока, локальный поиск по манифестам.
-**Связь:** `spec/afmn-v0.1.md` (приложение A), `docs/02-architecture.md`, `PLAN.md`, `docs/decisions/ADR-0005-rust-core.md`.
+**Статус:** Stage 1 закрыт; Stage 2 в работе: provider records, локальный поиск, подписанные снимки индекса и индексер с HTTP API.
+**Связь:** `spec/afmn-v0.1.md` (приложение A, раздел 7.4), `docs/02-architecture.md`, `PLAN.md`, `docs/decisions/ADR-0005-rust-core.md`, `docs/decisions/ADR-0012-indexer-snapshots.md`.
 
 ## Состав
 
 | Крейт | Модули | Ответственность |
 |---|---|---|
-| `afm-core` | `cid`, `chunk`, `util`, `did`, `crypto`, `manifest`, `store`, `discovery`, `index` | CID, JCS, дерево Меркла, DID, подпись Ed25519, манифест, локальное хранилище, provider records, поиск |
-| `afm-cli` | `main` | команды `init`, `publish`, `fetch`, `verify`, `cat`, `list`, `search`, `provider`, `check-provider`, `id` |
+| `afm-core` | `cid`, `chunk`, `util`, `did`, `crypto`, `manifest`, `store`, `discovery`, `index`, `snapshot` | CID, JCS, дерево Меркла, DID, подпись Ed25519, манифест, локальное хранилище, provider records, поиск, снимки индекса |
+| `afm-cli` | `main` | команды `init`, `publish`, `fetch`, `verify`, `cat`, `list`, `search`, `provider`, `check-provider`, `snapshot`, `merge`, `id` |
+| `afm-indexer` | `main` | HTTP-индексер: `health`, `snapshot`, `search`, `manifest`, `announce` |
 
 Зависимости ядра: `serde_json`, `sha2`, `ed25519-dalek`, `bs58`, `base64`, `data-encoding`, `hex`, `getrandom`, `thiserror`. В CLI добавлен `anyhow`.
 
@@ -42,6 +43,8 @@ afm list [--home DIR]
 afm search [TEXT] [--kind T] [--tag T] [--author DID] [--license L] [--limit N] [--home DIR]
 afm provider CID --transport URL [--transport URL] [--ttl SECONDS] [--home DIR]
 afm check-provider FILE
+afm snapshot [--ttl SECONDS] [--home DIR]
+afm merge URL [URL ...] [--kind T] [--tag T] [--limit N]
 afm id [--home DIR]
 ```
 
@@ -53,6 +56,7 @@ afm publish README.md --home .\node --kind document --name readme --license unkn
 afm search readme --home .\node
 afm provider <artifact-cid> --transport https://afmn.tech/blob --home .\node > provider.json
 afm check-provider provider.json
+afm-indexer --addr 127.0.0.1:18081 --home .\index --token secret
 ```
 
 ## Раскладка узла
@@ -67,19 +71,34 @@ afm check-provider provider.json
   blobs/<artifact>.bin     байты артефакта
 ```
 
+## Индексер
+
+`afm-indexer` - отдельный бинарь на стандартной библиотеке, без внешних зависимостей.
+
+```text
+GET  /health              состояние и число записей
+GET  /snapshot            подписанный снимок индекса
+GET  /search?kind=&tag=&author=&license=&text=&limit=
+GET  /manifest/<cid>      сохранённый манифест
+POST /announce            объявление манифеста, нужен X-AFM-Token
+```
+
+Токен задаётся флагом `--token` или переменной `AFM_TOKEN`; без него запись запрещена (403), чтение открыто. Срок снимка - `--ttl`, по умолчанию 900 секунд. Демонстрационная проверка: `afm-indexer --self-test`.
+
 ## Что проверено
 
-- 17 unit-тестов ядра и 4 интеграционных теста, всего 21.
+- 21 unit-теста ядра и 4 интеграционных теста, всего 25.
 - Подпись эталонного `examples/manifest.example.json` проверяется, CID манифеста начинается с `bagaai`.
 - Байты демонстрационного артефакта дают CID `bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4` и `chunk_root` `f0528212a7915c1995303c17fbf48a461c4d00a9e72ad1cad8c72a8cd704b4da`.
-- Подмена поля манифеста, подмена байта, подмена и просрочка provider record отклоняются.
+- Подмена поля манифеста, подмена байта, подмена и просрочка provider record и снимка отклоняются.
+- Живой прогон: `announce` без токена 403, с токеном 200, поиск и снимок отдаются, слияние двух индексеров и одного недоступного адреса даёт 2 источника в порядке, 1 с ошибкой и без потери записей.
 - Совместимость с пилотом на Python: обе реализации дают одинаковый CID артефакта и корень для одного файла и проверяют подпись друг друга.
 - Сборка и тесты проверены на чистой копии репозитория без общего каталога артефактов.
 - `cargo clippy --all-targets -- -D warnings` и `cargo fmt --check` проходят.
 
 ## Границы
 
-- Нет сетевого индексера, DHT, BitTorrent и Tor: это следующие шаги Stage 2 и Stage 3.
-- Поиск локальный, по манифестам узла.
+- Нет DHT, BitTorrent, Nostr, Matrix и Tor: это следующие шаги Stage 2 и Stage 3.
+- Поиск и снимки локальные; федерация - только слияние снимков по HTTP.
 - Provider record создаётся и проверяется локально; публикация в DHT появится позже.
 - Нет CI и сборки релиза; тесты запускаются локально.

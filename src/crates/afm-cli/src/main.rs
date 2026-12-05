@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use afm_core::discovery;
 use afm_core::index::{self, Query};
 use afm_core::manifest::{self, Meta};
+use afm_core::snapshot;
 use afm_core::store::Node;
 use afm_core::util::now_rfc3339;
 use anyhow::{anyhow, Result};
@@ -33,6 +34,8 @@ fn run() -> Result<()> {
         "search" => cmd_search(rest),
         "provider" => cmd_provider(rest),
         "check-provider" => cmd_check_provider(rest),
+        "snapshot" => cmd_snapshot(rest),
+        "merge" => cmd_merge(rest),
         "id" => cmd_id(rest),
         "help" | "--help" | "-h" => {
             usage();
@@ -55,6 +58,8 @@ fn usage() {
     println!("  afm search [TEXT] [--kind T] [--tag T] [--author DID] [--license L] [--limit N] [--home DIR]");
     println!("  afm provider CID --transport URL [--transport URL] [--ttl SECONDS] [--home DIR]");
     println!("  afm check-provider FILE");
+    println!("  afm snapshot [--ttl SECONDS] [--home DIR]");
+    println!("  afm merge URL [URL ...] [--kind T] [--tag T] [--limit N]");
     println!("  afm id [--home DIR]");
 }
 
@@ -255,6 +260,115 @@ fn cmd_check_provider(args: &[String]) -> Result<()> {
     println!("expires: {}", verified.expires);
     println!("подпись: ok");
     Ok(())
+}
+
+fn cmd_snapshot(args: &[String]) -> Result<()> {
+    let node = Node::new(home(args));
+    let did = node.did()?;
+    let key = node.load_key()?;
+    let ttl = flag(args, "--ttl")
+        .and_then(|value| value.parse::<u64>().ok())
+        .unwrap_or(900);
+    let mut entries = Vec::new();
+    for item in node.list()? {
+        if let Ok(entry) = snapshot::entry_from_manifest(&item) {
+            entries.push(entry);
+        }
+    }
+    let value = snapshot::build(&did, &entries, ttl, &key)?;
+    println!("{}", serde_json::to_string_pretty(&value)?);
+    Ok(())
+}
+
+fn cmd_merge(args: &[String]) -> Result<()> {
+    let urls: Vec<&String> = args
+        .iter()
+        .enumerate()
+        .filter(|(index, item)| {
+            !item.starts_with("--")
+                && args
+                    .get(index.wrapping_sub(1))
+                    .map(|prev| !prev.starts_with("--"))
+                    .unwrap_or(true)
+        })
+        .map(|(_, item)| item)
+        .collect();
+    if urls.is_empty() {
+        return Err(anyhow!("нужен хотя бы один адрес снимка"));
+    }
+    let query = Query {
+        kind: flag(args, "--kind").map(str::to_string),
+        tags: flags(args, "--tag")
+            .into_iter()
+            .map(str::to_string)
+            .collect(),
+        limit: flag(args, "--limit")
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(50),
+        ..Query::default()
+    };
+    let mut sources = Vec::new();
+    let mut unreachable = 0usize;
+    let mut errors = Vec::new();
+    for url in urls {
+        match http_get(url)
+            .and_then(|body| serde_json::from_str::<Value>(&body).map_err(|error| anyhow!(error)))
+        {
+            Ok(value) => sources.push(value),
+            Err(error) => {
+                unreachable += 1;
+                errors.push(format!("{url}: {error}"));
+            }
+        }
+    }
+    let mut report = snapshot::merge(&sources, &now_rfc3339(), &query);
+    report.sources_failed += unreachable;
+    report.errors.extend(errors);
+    for entry in &report.entries {
+        let name = entry.get("name").and_then(Value::as_str).unwrap_or("");
+        let version = entry.get("version").and_then(Value::as_str).unwrap_or("");
+        let kind = entry.get("kind").and_then(Value::as_str).unwrap_or("");
+        let cid = entry.get("manifest").and_then(Value::as_str).unwrap_or("");
+        println!("{name:<28} {version:<10} {kind:<12} {cid}");
+    }
+    println!(
+        "источников: {} в порядке, {} с ошибкой, записей {}",
+        report.sources_ok,
+        report.sources_failed,
+        report.entries.len()
+    );
+    for error in &report.errors {
+        println!("  {error}");
+    }
+    Ok(())
+}
+
+fn http_get(url: &str) -> Result<String> {
+    let rest = url
+        .strip_prefix("http://")
+        .ok_or_else(|| anyhow!("пока поддерживается только http://"))?;
+    let (authority, path) = match rest.find('/') {
+        Some(index) => (&rest[..index], &rest[index..]),
+        None => (rest, "/"),
+    };
+    let address = if authority.contains(':') {
+        authority.to_string()
+    } else {
+        format!("{authority}:80")
+    };
+    let mut stream = std::net::TcpStream::connect(&address)?;
+    let request = format!("GET {path} HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\n\r\n");
+    stream.write_all(request.as_bytes())?;
+    let mut response = String::new();
+    std::io::Read::read_to_string(&mut stream, &mut response)?;
+    let (head, body) = response
+        .split_once("\r\n\r\n")
+        .ok_or_else(|| anyhow!("ответ без заголовков"))?;
+    let status = head.lines().next().unwrap_or("");
+    if !status.contains(" 200") {
+        return Err(anyhow!("ответ: {status}"));
+    }
+    Ok(body.to_string())
 }
 
 fn flags<'a>(args: &'a [String], name: &str) -> Vec<&'a str> {

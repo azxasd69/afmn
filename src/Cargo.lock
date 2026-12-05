@@ -28,6 +28,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "afm-indexer"
+version = "0.1.0"
+dependencies = [
+ "afm-core",
+ "serde_json",
+]
+
+[[package]]
 name = "anyhow"
 version = "1.0.105"
 source = "registry+https://github.com/rust-lang/crates.io-index"

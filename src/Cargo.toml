@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/afm-core", "crates/afm-cli"]
+members = ["crates/afm-core", "crates/afm-cli", "crates/afm-indexer"]
 resolver = "2"
 
 [workspace.package]
