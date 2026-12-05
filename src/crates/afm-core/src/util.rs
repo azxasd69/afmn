@@ -74,10 +74,17 @@ fn write_string(text: &str, out: &mut String) {
 
 /// Время в формате RFC 3339, UTC, без долей секунды.
 pub fn now_rfc3339() -> String {
-    let seconds = std::time::SystemTime::now()
+    rfc3339_from_unix(now_unix())
+}
+
+pub fn now_unix() -> i64 {
+    std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|value| value.as_secs() as i64)
-        .unwrap_or(0);
+        .unwrap_or(0)
+}
+
+pub fn rfc3339_from_unix(seconds: i64) -> String {
     let days = seconds.div_euclid(86_400);
     let rest = seconds.rem_euclid(86_400);
     let (year, month, day) = civil_from_days(days);

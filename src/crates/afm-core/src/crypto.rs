@@ -9,6 +9,7 @@ use crate::util::{jcs, now_rfc3339};
 
 pub const TAG_MANIFEST: &str = "afm-manifest-v0.1";
 pub const TAG_MESSAGE: &str = "afm-msg-v0.1";
+pub const TAG_PROVIDER: &str = "afm-provider-v0.1";
 
 pub fn b64u(data: &[u8]) -> String {
     URL_SAFE_NO_PAD.encode(data)

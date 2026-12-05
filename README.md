@@ -242,6 +242,9 @@ MVP охватывает полный продуктовый контур, а н
 - [ADR-0002: content addressing и CID](docs/decisions/ADR-0002-content-addressing.md)
 - [ADR-0003: манифест и подпись](docs/decisions/ADR-0003-manifest.md)
 - [ADR-0004: без токена и блокчейна](docs/decisions/ADR-0004-no-token.md)
+- [ADR-0005: эталонная реализация на Rust](docs/decisions/ADR-0005-rust-core.md)
+- [ADR-0010: пилотный узел на Python](docs/decisions/ADR-0010-pilot-python.md)
+- [ADR-0011: переименование AFM в AFMN и домен afmn.tech](docs/decisions/ADR-0011-rename-afmn.md)
 
 ## 2. Выбор стека технологий
 
@@ -1092,6 +1095,8 @@ MCP не ходит в сеть напрямую. Он вызывает лока
 | 4 | Приватность и устойчивость | Tor, I2P, мосты, offline | Загрузка через onion и I2P |
 | 5 | Экосистема и клиенты | SDK, MCP, conformance, публичный стенд, веб-интерфейс, мобильные клиенты | Два харнеса, три реализации, стенд, UI и мобильные сборки |
 
+**Состояние на 06.12.2026:** Stage 0 и Stage 1 закрыты: ядро и CLI собраны, 21 тест Rust и 7 тестов Python, формат локального хранилища описан в приложении A спецификации. Stage 2 начат: типы provider record с подписью и проверкой срока, локальный поиск по манифестам. Пилотный узел на VPS работает в объёме P1 на Python.
+
 Сроки и состав команды в плане не фиксируются. Этапы выполняются по порядку, критерии готовности важнее календаря.
 
 Проект считается состоявшимся, когда одновременно выполнены условия:
@@ -1115,15 +1120,18 @@ MCP не ходит в сеть напрямую. Он вызывает лока
 ```text
 D:\AFM
 ├── .editorconfig
+├── .gitattributes
 ├── .gitignore
-├── README.md                 главный документ
-├── PLAN.md                   этапы и критерии
-├── AGENTS.md                 правила для агентов
+├── README.md
+├── PLAN.md
+├── AGENTS.md
 ├── CHANGELOG.md
 ├── docs
 │   ├── 01-concept.md
 │   ├── 02-architecture.md
-│   ├── decisions             ADR
+│   ├── plan-detailed.md
+│   ├── plan-network-pilot.md
+│   ├── decisions            ADR-0001 - ADR-0011
 │   └── research
 ├── spec
 │   ├── afmn-v0.1.md
@@ -1131,19 +1139,25 @@ D:\AFM
 │       └── manifest.schema.json
 ├── examples
 │   └── manifest.example.json
-├── ui
-│   └── README.md
-├── mobile
-│   └── README.md
 ├── src
-│   └── README.md
+│   ├── Cargo.toml
+│   ├── Cargo.lock
+│   └── crates
+│       ├── afm-core        ядро
+│       └── afm-cli         бинарь afm
 ├── tests
 │   ├── README.md
 │   ├── test_stage0.py
+│   ├── test_pilot.py
 │   └── fixtures
-└── tools
-    ├── README.md
-    └── validate_manifest.py
+├── tools
+│   ├── README.md
+│   ├── validate_manifest.py
+│   └── pilot/afm.py
+├── ui
+│   └── README.md
+└── mobile
+    └── README.md
 ```
 
 ## 12. Качество и тестирование
@@ -1266,6 +1280,9 @@ Definition of Done:
 - [ADR-0002: content addressing и CID](docs/decisions/ADR-0002-content-addressing.md)
 - [ADR-0003: манифест и подпись](docs/decisions/ADR-0003-manifest.md)
 - [ADR-0004: без токена и блокчейна](docs/decisions/ADR-0004-no-token.md)
+- [ADR-0005: эталонная реализация на Rust](docs/decisions/ADR-0005-rust-core.md)
+- [ADR-0010: пилотный узел на Python](docs/decisions/ADR-0010-pilot-python.md)
+- [ADR-0011: переименование AFM в AFMN и домен afmn.tech](docs/decisions/ADR-0011-rename-afmn.md)
 
 ## 19. Как работать с этим документом
 

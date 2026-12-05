@@ -1,14 +1,14 @@
 # Реализация AFMN на Rust
 
-**Статус:** Stage 1, локальное ядро и CLI собраны; сетевой слой не начат.
-**Связь:** `spec/afmn-v0.1.md`, `docs/02-architecture.md`, `PLAN.md`, `docs/decisions/ADR-0005-rust-core.md`.
+**Статус:** Stage 1 закрыт; Stage 2 начат: типы provider record с подписью и проверкой срока, локальный поиск по манифестам.
+**Связь:** `spec/afmn-v0.1.md` (приложение A), `docs/02-architecture.md`, `PLAN.md`, `docs/decisions/ADR-0005-rust-core.md`.
 
 ## Состав
 
 | Крейт | Модули | Ответственность |
 |---|---|---|
-| `afm-core` | `cid`, `chunk`, `util`, `did`, `crypto`, `manifest`, `store` | CID, JCS, дерево Меркла, DID, подпись Ed25519, манифест, локальное хранилище |
-| `afm-cli` | `main` | команды `init`, `publish`, `fetch`, `verify`, `cat`, `list`, `id` |
+| `afm-core` | `cid`, `chunk`, `util`, `did`, `crypto`, `manifest`, `store`, `discovery`, `index` | CID, JCS, дерево Меркла, DID, подпись Ed25519, манифест, локальное хранилище, provider records, поиск |
+| `afm-cli` | `main` | команды `init`, `publish`, `fetch`, `verify`, `cat`, `list`, `search`, `provider`, `check-provider`, `id` |
 
 Зависимости ядра: `serde_json`, `sha2`, `ed25519-dalek`, `bs58`, `base64`, `data-encoding`, `hex`, `getrandom`, `thiserror`. В CLI добавлен `anyhow`.
 
@@ -39,6 +39,9 @@ afm verify FILE | --cid CID [--home DIR]
 afm fetch CID [--out FILE] [--home DIR]
 afm cat CID [--out FILE] [--home DIR]
 afm list [--home DIR]
+afm search [TEXT] [--kind T] [--tag T] [--author DID] [--license L] [--limit N] [--home DIR]
+afm provider CID --transport URL [--transport URL] [--ttl SECONDS] [--home DIR]
+afm check-provider FILE
 afm id [--home DIR]
 ```
 
@@ -47,13 +50,14 @@ afm id [--home DIR]
 ```powershell
 afm init --home .\node
 afm publish README.md --home .\node --kind document --name readme --license unknown
-afm verify --home .\node --cid <manifest-cid>
-afm fetch <artifact-cid> --home .\node --out copy.md
+afm search readme --home .\node
+afm provider <artifact-cid> --transport https://afmn.tech/blob --home .\node > provider.json
+afm check-provider provider.json
 ```
 
 ## Раскладка узла
 
-Раскладка совпадает с пилотным узлом на Python, чтобы оба узла могли работать с одним каталогом.
+Раскладка совпадает с пилотным узлом на Python и описана в приложении A спецификации.
 
 ```text
 <home>/
@@ -65,16 +69,17 @@ afm fetch <artifact-cid> --home .\node --out copy.md
 
 ## Что проверено
 
-- 11 unit-тестов ядра и 4 интеграционных теста.
+- 17 unit-тестов ядра и 4 интеграционных теста, всего 21.
 - Подпись эталонного `examples/manifest.example.json` проверяется, CID манифеста начинается с `bagaai`.
 - Байты демонстрационного артефакта дают CID `bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4` и `chunk_root` `f0528212a7915c1995303c17fbf48a461c4d00a9e72ad1cad8c72a8cd704b4da`.
-- Подмена поля манифеста и подмена байта отклоняются.
+- Подмена поля манифеста, подмена байта, подмена и просрочка provider record отклоняются.
 - Совместимость с пилотом на Python: обе реализации дают одинаковый CID артефакта и корень для одного файла и проверяют подпись друг друга.
+- Сборка и тесты проверены на чистой копии репозитория без общего каталога артефактов.
 - `cargo clippy --all-targets -- -D warnings` и `cargo fmt --check` проходят.
 
-## Границы Stage 1
+## Границы
 
-- Нет сети, индексера и поиска: это Stage 2.
-- Нет DHT, BitTorrent и Tor.
-- Нет описания формата локального хранилища в спецификации: AFMN-109 открыт.
+- Нет сетевого индексера, DHT, BitTorrent и Tor: это следующие шаги Stage 2 и Stage 3.
+- Поиск локальный, по манифестам узла.
+- Provider record создаётся и проверяется локально; публикация в DHT появится позже.
 - Нет CI и сборки релиза; тесты запускаются локально.

@@ -1,8 +1,11 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use afm_core::discovery;
+use afm_core::index::{self, Query};
 use afm_core::manifest::{self, Meta};
 use afm_core::store::Node;
+use afm_core::util::now_rfc3339;
 use anyhow::{anyhow, Result};
 use serde_json::Value;
 
@@ -27,6 +30,9 @@ fn run() -> Result<()> {
         "cat" => cmd_cat(rest),
         "fetch" => cmd_cat(rest),
         "list" => cmd_list(rest),
+        "search" => cmd_search(rest),
+        "provider" => cmd_provider(rest),
+        "check-provider" => cmd_check_provider(rest),
         "id" => cmd_id(rest),
         "help" | "--help" | "-h" => {
             usage();
@@ -37,7 +43,7 @@ fn run() -> Result<()> {
 }
 
 fn usage() {
-    println!("afm 0.1 - локальный узел AFM");
+    println!("afm 0.1 - локальный узел AFMN");
     println!();
     println!("  afm init [--home DIR]");
     println!("  afm publish FILE [--kind TYPE] [--name NAME] [--version V] [--license L]");
@@ -46,6 +52,9 @@ fn usage() {
     println!("  afm cat CID [--out FILE] [--home DIR]");
     println!("  afm fetch CID [--out FILE] [--home DIR]");
     println!("  afm list [--home DIR]");
+    println!("  afm search [TEXT] [--kind T] [--tag T] [--author DID] [--license L] [--limit N] [--home DIR]");
+    println!("  afm provider CID --transport URL [--transport URL] [--ttl SECONDS] [--home DIR]");
+    println!("  afm check-provider FILE");
     println!("  afm id [--home DIR]");
 }
 
@@ -185,4 +194,77 @@ fn cmd_list(args: &[String]) -> Result<()> {
     }
     println!("всего: {}", items.len());
     Ok(())
+}
+
+fn cmd_search(args: &[String]) -> Result<()> {
+    let node = Node::new(home(args));
+    let query = Query {
+        text: args.first().filter(|item| !item.starts_with("--")).cloned(),
+        kind: flag(args, "--kind").map(str::to_string),
+        tags: flags(args, "--tag")
+            .into_iter()
+            .map(str::to_string)
+            .collect(),
+        author: flag(args, "--author").map(str::to_string),
+        license: flag(args, "--license").map(str::to_string),
+        limit: flag(args, "--limit")
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(50),
+    };
+    let items = index::search(&node.list()?, &query);
+    for item in &items {
+        let name = item.get("name").and_then(Value::as_str).unwrap_or("");
+        let version = item.get("version").and_then(Value::as_str).unwrap_or("");
+        let kind = item.get("kind").and_then(Value::as_str).unwrap_or("");
+        let cid = manifest::verify(item).unwrap_or_else(|_| "-".to_string());
+        println!("{name:<28} {version:<10} {kind:<12} {cid}");
+    }
+    println!("всего: {}", items.len());
+    Ok(())
+}
+
+fn cmd_provider(args: &[String]) -> Result<()> {
+    let cid = args
+        .first()
+        .filter(|item| !item.starts_with("--"))
+        .ok_or_else(|| anyhow!("нужен CID артефакта"))?;
+    let transports: Vec<String> = flags(args, "--transport")
+        .into_iter()
+        .map(str::to_string)
+        .collect();
+    let ttl = flag(args, "--ttl")
+        .and_then(|value| value.parse::<u64>().ok())
+        .unwrap_or(3600);
+    let node = Node::new(home(args));
+    let did = node.did()?;
+    let key = node.load_key()?;
+    let record = discovery::build(cid, &transports, ttl, &did, &key)?;
+    println!("{}", serde_json::to_string_pretty(&record)?);
+    Ok(())
+}
+
+fn cmd_check_provider(args: &[String]) -> Result<()> {
+    let path = args
+        .first()
+        .filter(|item| !item.starts_with("--"))
+        .ok_or_else(|| anyhow!("нужен путь к записи провайдера"))?;
+    let record: Value = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+    let verified = discovery::verify(&record, &now_rfc3339())?;
+    println!("cid: {}", verified.cid);
+    println!("provider: {}", verified.provider);
+    println!("expires: {}", verified.expires);
+    println!("подпись: ok");
+    Ok(())
+}
+
+fn flags<'a>(args: &'a [String], name: &str) -> Vec<&'a str> {
+    let mut values = Vec::new();
+    for (index, item) in args.iter().enumerate() {
+        if item == name {
+            if let Some(value) = args.get(index + 1) {
+                values.push(value.as_str());
+            }
+        }
+    }
+    values
 }
