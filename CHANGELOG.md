@@ -2,6 +2,29 @@
 
 Все заметные изменения проекта фиксируются здесь. Формат - свободный, версии - по спецификации.
 
+## 07.12.2026 - привязка Matrix и эквивалентность привязок
+
+Добавлено:
+
+- `afm matrix-register`, `matrix-login`, `matrix-room` (создание комнаты с адресом или вход по адресу), `matrix-announce`, `matrix-find` (фильтры `--kind`, `--tag`, `--author`), `matrix-import` (идемпотентно по CID).
+- Конверт 8.1 в пользовательском событии `tech.afmn.announce`; проверка подписи конверта, подписи манифеста и CID при чтении истории комнаты.
+- `afm push CID --indexer URL --token` - HTTP-привязка записи манифеста.
+- `tests/smoke-equivalence.ps1`: один манифест приходит по HTTP, libp2p и Matrix, на приёмной стороне один и тот же CID.
+- ADR-0020 и раздел 8.3.3 спецификации.
+
+Инфраструктура:
+
+- Homeserver tuwunel 2.1.0 на VPS: служба `tuwunel`, `127.0.0.1:8008`, `server_name afmn.local`, база `/var/lib/tuwunel` (RocksDB).
+- nginx: `https://afmn.tech/_matrix/` с лимитом частоты `afmn_api`; федерация не публикуется, комната не федеративная.
+- Регистрация закрыта после создания пилотных учёток (`registration.enable = false`, токен `root:tuwunel 640`).
+
+Проверено:
+
+- Регистрация двух учёток по токену, комната `#afmn:afmn.local`, вход второго пользователя по адресу, объявление, поиск, импорт, повтор (`уже было`), вход после закрытия регистрации.
+- `tests/smoke-equivalence.ps1`: HTTP, libp2p и Matrix дают один CID.
+- Служба `tuwunel` активна, `https://afmn.tech/_matrix/client/versions` отвечает.
+
+
 ## 06.12.2026 - обмен по libp2p: ANNOUNCE и RECEIPT
 
 Добавлено:

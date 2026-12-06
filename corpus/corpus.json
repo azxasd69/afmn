@@ -10,7 +10,7 @@
     {
       "name": "afm-spec",
       "path": "spec/afmn-v0.1.md",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Спецификация протокола AFMN v0.1: артефакт, манифест, идентификаторы, обнаружение, обмен, передача.",
@@ -85,7 +85,7 @@
         "pilot",
         "status"
       ],
-      "version": "0.1.10"
+      "version": "0.1.11"
     },
     {
       "name": "afm-node-deployment",
@@ -102,7 +102,7 @@
     {
       "name": "afm-plan-detailed",
       "path": "docs/plan-detailed.md",
-      "version": "0.1.14",
+      "version": "0.1.15",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
@@ -114,7 +114,7 @@
     {
       "name": "afm-pilot-plan",
       "path": "docs/plan-network-pilot.md",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
@@ -534,6 +534,20 @@
       "tags": [
         "adr",
         "libp2p",
+        "exchange"
+      ]
+    },
+    {
+      "name": "afm-adr-0020",
+      "path": "docs/decisions/ADR-0020-matrix-binding.md",
+      "kind": "document",
+      "version": "0.1.0",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0020: привязка обмена к Matrix, homeserver tuwunel, событие tech.afmn.announce, обнаружение и импорт.",
+      "tags": [
+        "adr",
+        "matrix",
         "exchange"
       ]
     }

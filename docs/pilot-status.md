@@ -22,7 +22,7 @@
 
 ## Чем проверено
 
-- 57 тестов Rust: 41 unit ядра (включая конверт сообщений), 4 unit CLI, 8 интеграционных (4 conformance и 4 эталонных), 4 у индексера. `clippy -D warnings` и `fmt --check` чистые.
+- 57 тестов Rust: 41 unit ядра (включая конверт сообщений), 4 unit CLI, 8 интеграционных (4 conformance и 4 эталонных), 4 у индексера. Ручные смоуки: Nostr, IPFS DHT, libp2p, эквивалентность привязок. `clippy -D warnings` и `fmt --check` чистые.
 - 7 тестов Python: схема, манифест, подпись, Меркл, пилотный узел.
 - `afm conform` на 13 векторах: CID, JCS, Ed25519, Меркл.
 - Смоук-тесты: `tests/smoke-indexer.ps1`, `smoke-federation.ps1`, `smoke-providers.ps1`.
@@ -30,7 +30,8 @@
 
 ## Чего ещё нет
 
-- Matrix: задачи AFMN-210 и AFMN-212 открыты, нужен доступный homeserver; Nostr, IPFS DHT и libp2p-обмен закрыты.
+- Matrix: homeserver tuwunel 2.1.0 на VPS (`127.0.0.1:8008`, `server_name afmn.local`), наружу только `https://afmn.tech/_matrix/`, федерация выключена; объявление, поиск и импорт проверены в комнате `#afmn:afmn.local`.
+- Эквивалентность привязок: HTTP, libp2p и Matrix дают один CID и проверенную подпись (`tests/smoke-equivalence.ps1`); Nostr проверен отдельно.
 - Нагрузочный тест лимитов libp2p (число соединений, буферы) не проводился.
 - Отдельного слоя передачи: BitTorrent и HTTP Range есть на уровне узла, но очередь кусков и мультиисточник не сделаны.
 - Tor, I2P, offline-пакет и локальный mesh.

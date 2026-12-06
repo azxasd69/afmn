@@ -1,7 +1,9 @@
 mod httpc;
 mod ipfs;
+mod matrix_cmd;
 mod nostr_cmd;
 mod p2p;
+mod push_cmd;
 
 use std::io::Write;
 use std::net::ToSocketAddrs;
@@ -61,6 +63,13 @@ fn run() -> Result<()> {
         "ipfs-provide" => cmd_ipfs_provide(rest),
         "ipfs-find" => cmd_ipfs_find(rest),
         "resolve" => cmd_resolve(rest),
+        "matrix-register" => matrix_cmd::cmd_matrix_register(rest),
+        "matrix-login" => matrix_cmd::cmd_matrix_login(rest),
+        "matrix-room" => matrix_cmd::cmd_matrix_room(rest),
+        "matrix-announce" => matrix_cmd::cmd_matrix_announce(rest),
+        "matrix-find" => matrix_cmd::cmd_matrix_find(rest),
+        "matrix-import" => matrix_cmd::cmd_matrix_import(rest),
+        "push" => push_cmd::cmd_push(rest),
         "p2p-serve" => cmd_p2p_serve(rest),
         "p2p-send" => cmd_p2p_send(rest),
         "help" | "--help" | "-h" => {
@@ -100,6 +109,13 @@ fn usage() {
     println!("  afm ipfs-provide CID [--listen ADDR] [--peer ADDR] [--bootstrap] [--seconds N]");
     println!("  afm ipfs-find CID [--peer ADDR] [--bootstrap] [--seconds N]");
     println!("  afm resolve CID [--peer ADDR] [--bootstrap] [--no-bt|--no-ipfs] [--seconds N]");
+    println!("  afm push CID --indexer URL --token-file F");
+    println!("  afm matrix-register --homeserver URL --user U --password P --token-file F");
+    println!("  afm matrix-login --homeserver URL --user U --password P");
+    println!("  afm matrix-room [--alias afmn] | --join ROOM");
+    println!("  afm matrix-announce CID [--room ROOM]");
+    println!("  afm matrix-find [--kind K] [--tag T] [--author DID] [--limit N]");
+    println!("  afm matrix-import [--room ROOM] [--limit N]");
     println!("  afm p2p-serve --listen ADDR [--listen ADDR] [--home DIR] [--seconds N]");
     println!("  afm p2p-send CID --peer ADDR [--home DIR] [--seconds N]");
     println!("  afm nostr-import --relay URL --indexer URL [--source URL]");
