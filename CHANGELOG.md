@@ -35,3 +35,4 @@
 - Индексер получил `GET /providers/<cid>`: адреса провайдеров из BitTorrent DHT с кэшем 60 секунд, ограничением поиска и ответом 503 при недоступности DHT. Проверено на afmn.tech.
 - Добавлен `tests/smoke-providers.ps1`: проверка endpoint `/providers/<cid>` и ответа 400 на некорректный CID.
 - Добавлены conformance-векторы (`tests/vectors`: CID, JCS, Меркл, Ed25519, 13 случаев), проверка `cargo test --test conformance` и команда `afm conform`. Добавлен CI (GitHub Actions): fmt, clippy, тесты, conform, Python-тесты и валидация схемы.
+- Мониторинг узла: `afmn-monitor.timer` на VPS каждые 15 минут (health, зеркало, снимки, well-known, TLS, DHT) и задача Windows `AFMN monitor` каждые 6 часов с письмом при сбое. Проверка сбоя и dry-run письма пройдены.

@@ -1,0 +1,10 @@
+[Unit]
+Description=AFMN node check (health, snapshots, TLS, DHT)
+After=network.target
+
+[Service]
+Type=oneshot
+User=afm
+Group=afm
+ExecStart=/usr/bin/python3 /usr/local/bin/afmn-monitor.py
+Nice=10
