@@ -1,5 +1,9 @@
 # AFMN - Agent File Mesh Network
 
+[![CI](https://github.com/azxasd69/afmn/actions/workflows/ci.yml/badge.svg)](https://github.com/azxasd69/afmn/actions/workflows/ci.yml) [![Лицензия: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Спецификация: CC BY 4.0](https://img.shields.io/badge/spec-CC%20BY%204.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
+
+Репозиторий: https://github.com/azxasd69/afmn. Каталог: https://afmn.tech/.
+
 **Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/, каталог из 38 артефактов с лицензиями SPDX; 43 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
 **Статус документа:** завершённый архитектурный документ, не черновик.  
 **Версия документа:** 1.0.
