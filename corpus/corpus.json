@@ -101,7 +101,7 @@
     {
       "name": "afm-plan-detailed",
       "path": "docs/plan-detailed.md",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
@@ -113,7 +113,7 @@
     {
       "name": "afm-pilot-plan",
       "path": "docs/plan-network-pilot.md",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
@@ -405,6 +405,55 @@
         "client",
         "python",
         "download"
+      ]
+    },
+    {
+      "name": "afm-style-check",
+      "path": "tools/check_style.py",
+      "kind": "code",
+      "license": "Apache-2.0",
+      "media_type": "text/x-python",
+      "description": "Проверка текстов на маркеры машинной генерации: тире, кавычки, пробелы, CRLF, BOM, конец файла.",
+      "tags": [
+        "style",
+        "python",
+        "quality"
+      ]
+    },
+    {
+      "name": "afm-contributing",
+      "path": "CONTRIBUTING.md",
+      "kind": "document",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Правила участия: ADR до контракта, гейты, стиль, коммиты, лицензии вклада, чего не принимаем.",
+      "tags": [
+        "process",
+        "guide"
+      ]
+    },
+    {
+      "name": "afm-security-policy",
+      "path": "SECURITY.md",
+      "kind": "document",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Политика безопасности: как сообщить об уязвимости, что считается уязвимостью, границы доверия.",
+      "tags": [
+        "security",
+        "policy"
+      ]
+    },
+    {
+      "name": "afm-release-checklist",
+      "path": "docs/release-checklist.md",
+      "kind": "document",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Чек-лист релиза: заморозка, гейты, сборка, каталог, узел, DNS, документы, публикация.",
+      "tags": [
+        "release",
+        "checklist"
       ]
     }
   ]
