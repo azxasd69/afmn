@@ -33,6 +33,7 @@ fn run() -> Result<()> {
         "init" => cmd_init(rest),
         "publish" => cmd_publish(rest),
         "verify" => cmd_verify(rest),
+        "cid" => cmd_cid(rest),
         "cat" => cmd_cat(rest),
         "fetch" => cmd_cat(rest),
         "list" => cmd_list(rest),
@@ -62,6 +63,7 @@ fn usage() {
     println!("  afm publish FILE [--kind TYPE] [--name NAME] [--version V] [--license L]");
     println!("                 [--description TEXT] [--tags a,b] [--media-type MIME] [--home DIR]");
     println!("  afm verify FILE | --cid CID [--home DIR]");
+    println!("  afm cid FILE [--json]");
     println!("  afm cat CID [--out FILE] [--home DIR]");
     println!("  afm fetch CID [--out FILE] [--home DIR]");
     println!("  afm list [--home DIR]");
@@ -182,6 +184,27 @@ fn cmd_verify(args: &[String]) -> Result<()> {
         }
     } else {
         println!("байты: локально отсутствуют");
+    }
+    Ok(())
+}
+
+fn cmd_cid(args: &[String]) -> Result<()> {
+    let path = args
+        .first()
+        .filter(|item| !item.starts_with("--"))
+        .ok_or_else(|| anyhow!("нужен путь к файлу"))?;
+    let data = std::fs::read(path)?;
+    let artifact = cid_mod::cid_raw(&data);
+    let root = chunk::root_hex(&data);
+    if args.iter().any(|item| item == "--json") {
+        println!(
+            "{}",
+            serde_json::json!({"artifact": artifact, "chunk_root": root, "size": data.len()})
+        );
+    } else {
+        println!("artifact: {artifact}");
+        println!("chunk_root: {root}");
+        println!("size: {}", data.len());
     }
     Ok(())
 }

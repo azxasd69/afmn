@@ -82,6 +82,7 @@ cargo fmt --check
 ```
 
 В агентской оболочке задавать короткий каталог артефактов, иначе длинный путь ломает линковку: `CARGO_TARGET_DIR=D:\dev\cache\afm-target`.
+Сверка файла с манифестом без публикации: `afm cid <файл>` (печатает `artifact`, `chunk_root`, размер).
 Сборка узла под Linux (в WSL, статически):
 
 ```bash
@@ -97,6 +98,8 @@ cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --
 Провайдеры CID: `curl -fsS https://afmn.tech/providers/<manifest-cid>` (кэш 60 с, при недоступности DHT 503). Проверка: `pwsh -NoProfile -File tests/smoke-providers.ps1`.
 
 Второй узел: `https://afmn.tech/node2/` (рабочая машина, туннель `tools/node2/run-node2.py`, лог `.node2/node2.log`). Почта домена: Postfix `virtual_alias`, DKIM селектор `mail`; DNS-записи - `docs/dns-afmn-records.md`.
+
+Публикация корпуса: `C:\Python314\python.exe D:\AFM\tools\publish\publish_corpus.py` (состав в `corpus/corpus.json`, токен из `D:\dev\keys\afm-indexer.token`, ключ публикатора в `.publish`). Сверка каталога с корпусом: `C:\Python314\python.exe D:\AFM\tools\publish\check_corpus.py` (код 0 - CID, версии и лицензии совпадают). Снятие устаревших манифестов на VPS: `python3 tools/publish/prune_node.py <cid>...`, затем `systemctl restart afm-indexer`.
 
 Мониторинг: `C:\Python314\python.exe D:\AFM\tools\monitor\check.py` (локально), `systemctl start afmn-monitor.service` и `/var/lib/afm-monitor/status.json` (VPS).
 

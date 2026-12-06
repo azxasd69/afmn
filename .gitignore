@@ -56,3 +56,4 @@ Thumbs.db
 # Второй узел: ключи и данные
 /node2/
 /.node2/
+/.publish/

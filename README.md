@@ -1,6 +1,6 @@
 # AFMN - Agent File Mesh Network
 
-**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), второе зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/; 43 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
+**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/, каталог из 25 артефактов с лицензиями SPDX; 43 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
 **Статус документа:** завершённый архитектурный документ, не черновик.  
 **Версия документа:** 1.0.
 
@@ -1010,13 +1010,19 @@ events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, kind TEXT, cid TEXT, actor
 
 ```bash
 afm init
-afm publish ./skills/pdf-extract --kind skill --name pdf-extract --version 2.1.0 --license MIT
-afm resolve pdf-extract@2.1.0
-afm fetch afm://bafkreig...
-afm verify afm://bafkreig...
-afm pin afm://bafkreig...
-afm subscribe --author did:key:z6Mk...
+afm publish ./notes.md --kind document --name notes --version 0.1.0 --license CC-BY-4.0
+afm cid notes.md
+afm verify --cid <manifest-cid>
+afm cat <artifact-cid> --out copy.md
+afm list
+afm search spec --kind document --tag adr
+afm provider <cid> --transport https://afmn.tech
+afm dht-get <manifest-cid>
+afm merge https://afmn.tech/snapshot https://afmn.tech/mirror/snapshot
+afm conform
 ```
+
+Команды `resolve`, `pin` и `subscribe`, а также схема `afm://` описаны в спецификации, но в CLI ещё не реализованы: это Stage 2-3. Текущий список команд всегда доступен через `afm --help`.
 
 ### 8.2 SDK
 
@@ -1099,7 +1105,13 @@ MCP не ходит в сеть напрямую. Он вызывает лока
 | 4 | Приватность и устойчивость | Tor, I2P, мосты, offline | Загрузка через onion и I2P |
 | 5 | Экосистема и клиенты | SDK, MCP, conformance, публичный стенд, веб-интерфейс, мобильные клиенты | Два харнеса, три реализации, стенд, UI и мобильные сборки |
 
-**Состояние на 06.12.2026:** Stage 0 и Stage 1 закрыты: ядро и CLI собраны, формат локального хранилища описан в приложении A спецификации. Stage 2 в работе: provider records с подписью и сроком, локальный поиск, подписанные снимки индекса (раздел 7.4, ADR-0012), индексер `afm-indexer` с HTTP API, клиентское слияние источников, обнаружение через BitTorrent DHT (раздел 7.5, ADR-0014), узел сам обновляет объявления (`--dht-announce-port 443`, интервал 1800 с), работает второе зеркало `https://afmn.tech/mirror/` со своим ключом; слияние двух снимков даёт 3 записи без дублей; 39 тестов Rust и 7 тестов Python. Пилотный узел на VPS переведён на `afm-indexer` (ADR-0013): портал, поиск, манифесты, блобы с Range и подписанные снимки работают на Rust, DID узла прежний. Портал: `https://afmn.tech/`, единственный адрес проекта с 06.12.2026; прежний путь `testib.ru/afm` снят.
+**Состояние на 06.12.2026:** Stage 0 и Stage 1 закрыты: ядро и CLI собраны, формат локального хранилища описан в приложении A спецификации.
+
+Stage 2 в работе. Работает: provider records с подписью и сроком, локальный поиск, подписанные снимки индекса (раздел 7.4, ADR-0012), индексер `afm-indexer` с HTTP API, клиентское слияние источников, обнаружение через BitTorrent DHT (раздел 7.5, ADR-0014), самообъявление CID (`--dht-announce-port 443`, интервал 1800 с). Три источника отдают один и тот же корпус: основной узел, зеркало `https://afmn.tech/mirror/` и второй узел `https://afmn.tech/node2/` на рабочей машине; слияние трёх снимков даёт 3 источника в порядке и 25 записей без дублей.
+
+Каталог наполнен: 25 собственных артефактов с явными лицензиями SPDX (21 под CC-BY-4.0, 4 под CC0-1.0), состав и публикация - `corpus/README.md` и `tools/publish/publish_corpus.py`. Тесты: 43 Rust (32 unit, 8 интеграционных, 3 у индексера) и 7 Python.
+
+Портал: `https://afmn.tech/`, единственный адрес проекта. Пилотный узел переведён на Rust (ADR-0013), прежний путь `testib.ru/afm` снят. Почта домена принимается на VPS (Postfix `virtual_alias`, DKIM селектор `mail`); DNS-записи ждут внесения в панели reg.ru (`docs/dns-afmn-records.md`).
 
 Сроки и состав команды в плане не фиксируются. Этапы выполняются по порядку, критерии готовности важнее календаря.
 
@@ -1138,7 +1150,13 @@ D:\AFM
 │   ├── 02-architecture.md
 │   ├── plan-detailed.md
 │   ├── plan-network-pilot.md
-│   ├── decisions            ADR-0001 - ADR-0005, ADR-0010 - ADR-0014
+│   ├── plan-p1-remaining.md
+│   ├── quickstart.md
+│   ├── checklist-publishing.md
+│   ├── pilot-status.md
+│   ├── node.md
+│   ├── dns-afmn-records.md
+│   ├── decisions            ADR-0001 - ADR-0005, ADR-0010 - ADR-0015
 │   └── research
 ├── spec
 │   ├── afmn-v0.1.md
@@ -1153,14 +1171,22 @@ D:\AFM
 │       ├── afm-core        ядро
 │       ├── afm-cli         бинарь afm
 │       └── afm-indexer     индексер
+├── corpus
+│   ├── README.md
+│   └── corpus.json          состав корпуса для публикации
 ├── tests
 │   ├── README.md
 │   ├── test_stage0.py
 │   ├── test_pilot.py
-│   └── fixtures
+│   ├── smoke-*.ps1
+│   ├── fixtures
+│   └── vectors          conformance-векторы CID, JCS, Ed25519, Меркл
 ├── tools
 │   ├── README.md
 │   ├── validate_manifest.py
+│   ├── publish           publish_corpus.py, prune_node.py
+│   ├── monitor           локальная проверка и VPS-монитор
+│   ├── node2             второй узел: индексер и туннель
 │   └── pilot/afm.py
 ├── ui
 │   └── README.md

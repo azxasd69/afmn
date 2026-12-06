@@ -1,0 +1,215 @@
+{
+  "afm": "0.1",
+  "description": "Корпус собственных артефактов проекта. Публикуется tools/publish/publish_corpus.py. Версия в записи меняется при изменении байтов файла.",
+  "defaults": {
+    "kind": "document",
+    "version": "0.1.0",
+    "license": "CC-BY-4.0"
+  },
+  "items": [
+    {
+      "name": "afm-spec",
+      "path": "spec/afmn-v0.1.md",
+      "version": "0.1.0",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Спецификация протокола AFMN v0.1: артефакт, манифест, идентификаторы, обнаружение, обмен, передача.",
+      "tags": ["spec", "protocol"]
+    },
+    {
+      "name": "afm-manifest-schema",
+      "path": "spec/schemas/manifest.schema.json",
+      "license": "CC-BY-4.0",
+      "media_type": "application/json",
+      "description": "JSON Schema 2020-12 для манифеста AFMN: обязательные поля, шаблоны CID и DID, перечисление типов.",
+      "tags": ["schema", "manifest"]
+    },
+    {
+      "name": "afm-concept",
+      "path": "docs/01-concept.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Концепция AFMN: зачем агентам обмен артефактами, что входит в проект и чего в нём нет.",
+      "tags": ["concept", "overview"]
+    },
+    {
+      "name": "afm-architecture",
+      "path": "docs/02-architecture.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Архитектура AFMN: плоскости, компоненты, потоки публикации и получения, отказы.",
+      "tags": ["architecture", "design"]
+    },
+    {
+      "name": "afm-quickstart",
+      "path": "docs/quickstart.md",
+      "version": "0.1.1",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Быстрый старт: собрать CLI, создать узел, опубликовать артефакт, проверить и найти его в сети.",
+      "tags": ["quickstart", "guide"]
+    },
+    {
+      "name": "afm-publish-checklist",
+      "path": "docs/checklist-publishing.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Чек-лист перед публикацией: права и лицензия, секреты, метаданные, проверка после публикации.",
+      "tags": ["checklist", "guide"]
+    },
+    {
+      "name": "afm-pilot-status",
+      "path": "docs/pilot-status.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Состояние пилота AFMN: что работает, чем проверено, чего ещё нет.",
+      "tags": ["pilot", "status"]
+    },
+    {
+      "name": "afm-node-deployment",
+      "path": "docs/node.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Размещение узлов: основной узел, зеркало, второй узел на рабочей машине, маршруты и откат.",
+      "tags": ["node", "operations"]
+    },
+    {
+      "name": "afm-plan-detailed",
+      "path": "docs/plan-detailed.md",
+      "version": "0.1.1",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
+      "tags": ["plan", "project"]
+    },
+    {
+      "name": "afm-pilot-plan",
+      "path": "docs/plan-network-pilot.md",
+      "version": "0.1.1",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
+      "tags": ["plan", "pilot"]
+    },
+    {
+      "name": "afm-vector-cid",
+      "path": "tests/vectors/cid.json",
+      "license": "CC0-1.0",
+      "media_type": "application/json",
+      "description": "Conformance-векторы CID: контрольные значения для проверки реализации.",
+      "tags": ["conformance", "vectors", "cid"]
+    },
+    {
+      "name": "afm-vector-jcs",
+      "path": "tests/vectors/jcs.json",
+      "license": "CC0-1.0",
+      "media_type": "application/json",
+      "description": "Conformance-векторы JCS: каноническая сериализация JSON.",
+      "tags": ["conformance", "vectors", "jcs"]
+    },
+    {
+      "name": "afm-vector-ed25519",
+      "path": "tests/vectors/ed25519.json",
+      "license": "CC0-1.0",
+      "media_type": "application/json",
+      "description": "Conformance-векторы Ed25519: подпись с разделением доменов.",
+      "tags": ["conformance", "vectors", "signature"]
+    },
+    {
+      "name": "afm-vector-merkle",
+      "path": "tests/vectors/merkle.json",
+      "license": "CC0-1.0",
+      "media_type": "application/json",
+      "description": "Conformance-векторы дерева Меркла: корни для 0, 1, 3 и 5 кусков.",
+      "tags": ["conformance", "vectors", "merkle"]
+    },
+    {
+      "name": "afm-adr-0001",
+      "path": "docs/decisions/ADR-0001-scope.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0001: AFMN - протокол, а не сервис.",
+      "tags": ["adr", "scope"]
+    },
+    {
+      "name": "afm-adr-0002",
+      "path": "docs/decisions/ADR-0002-content-addressing.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0002: адресация по содержимому и CID по полным байтам.",
+      "tags": ["adr", "cid"]
+    },
+    {
+      "name": "afm-adr-0003",
+      "path": "docs/decisions/ADR-0003-manifest.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0003: манифест, подпись и каноническая сериализация.",
+      "tags": ["adr", "manifest"]
+    },
+    {
+      "name": "afm-adr-0004",
+      "path": "docs/decisions/ADR-0004-no-token.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0004: без токена, блокчейна и обязательной платёжной системы.",
+      "tags": ["adr", "scope"]
+    },
+    {
+      "name": "afm-adr-0005",
+      "path": "docs/decisions/ADR-0005-rust-core.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0005: эталонная реализация на Rust.",
+      "tags": ["adr", "rust"]
+    },
+    {
+      "name": "afm-adr-0010",
+      "path": "docs/decisions/ADR-0010-pilot-python.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0010: пилотный узел на Python как временный мост.",
+      "tags": ["adr", "pilot"]
+    },
+    {
+      "name": "afm-adr-0011",
+      "path": "docs/decisions/ADR-0011-rename-afmn.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0011: переименование AFM в AFMN и домен afmn.tech.",
+      "tags": ["adr", "naming"]
+    },
+    {
+      "name": "afm-adr-0012",
+      "path": "docs/decisions/ADR-0012-indexer-snapshots.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0012: индексер как кеш и подписанные снимки индекса.",
+      "tags": ["adr", "indexer"]
+    },
+    {
+      "name": "afm-adr-0013",
+      "path": "docs/decisions/ADR-0013-rust-pilot.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0013: пилотный узел переведён на Rust.",
+      "tags": ["adr", "rust"]
+    },
+    {
+      "name": "afm-adr-0014",
+      "path": "docs/decisions/ADR-0014-dht-discovery.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0014: обнаружение через BitTorrent DHT, ключ и подсказки адресов.",
+      "tags": ["adr", "dht"]
+    },
+    {
+      "name": "afm-adr-0015",
+      "path": "docs/decisions/ADR-0015-dependencies.md",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0015: политика зависимостей, совместимость лицензий и проверки в CI.",
+      "tags": ["adr", "dependencies"]
+    }
+  ]
+}

@@ -24,6 +24,29 @@ OK: manifest matches schema
 
 Собирает provider record AFM (раздел 7.1) для `https://afmn.tech/.well-known/afm.json`: подписывает его ключом узла (тег `afm-provider-v0.1`) и кладет в каталог сайта. На VPS запускается таймером `afm-well-known.timer` ежедневно в 04:17 MSK, срок записи 7 дней. Пути (`/var/lib/afm`, `/opt/afm`, `/var/www/sites/afmn.tech`) рассчитаны на VPS 91.188.222.193.
 
+## publish/publish_corpus.py
+
+Публикация корпуса из `corpus/corpus.json`: локальная подпись ключом из `.publish`, затем запись манифеста и блоба в узел по HTTP с токеном.
+
+```powershell
+C:\Python314\python.exe D:\AFM\tools\publish\publish_corpus.py --dry-run
+C:\Python314\python.exe D:\AFM\tools\publish\publish_corpus.py --only afm-spec --report D:\AFM\.publish\report.json
+```
+
+Токен берётся из `D:\dev\keys\afm-indexer.token`, адрес по умолчанию `https://afmn.tech`. Инструмент идемпотентен: те же байты дают тот же CID.
+
+## publish/check_corpus.py
+
+Сверяет каталог узла с корпусом: для каждой записи считает CID файла и сравнивает с тем, что отдаёт `/v0.1/search` по имени (артефакт, версия, лицензия). Код 1 при любом расхождении.
+
+```powershell
+C:\Python314\python.exe D:\AFM\tools\publish\check_corpus.py
+```
+
+## publish/prune_node.py
+
+Снимает устаревшие манифесты с узла (запускается на VPS): переносит файлы манифестов и осиротевшие блобы в `/root/afm-removed-<метка>`, печатает остаток. После запуска нужен `systemctl restart afm-indexer`.
+
 ## Планируемые инструменты
 
 - `cid.py` - вычисление CID.
