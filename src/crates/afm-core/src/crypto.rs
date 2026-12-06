@@ -16,6 +16,24 @@ pub fn b64u(data: &[u8]) -> String {
     URL_SAFE_NO_PAD.encode(data)
 }
 
+/// Публичный ключ из seed (32 байта) для проверки конформанс-векторов.
+pub fn public_from_seed(seed: [u8; 32]) -> [u8; 32] {
+    SigningKey::from_bytes(&seed).verifying_key().to_bytes()
+}
+
+/// Проверка сырой подписи Ed25519 над сообщением.
+pub fn verify_bytes(message: &[u8], signature: &[u8], public: &[u8]) -> Result<()> {
+    let key_bytes: [u8; 32] = public
+        .try_into()
+        .map_err(|_| Error::Msg("публичный ключ должен быть 32 байта".into()))?;
+    let key = ed25519_dalek::VerifyingKey::from_bytes(&key_bytes)
+        .map_err(|error| Error::Msg(format!("ключ: {error}")))?;
+    let signature = Signature::from_slice(signature)
+        .map_err(|error| Error::Msg(format!("подпись: {error}")))?;
+    key.verify(message, &signature)
+        .map_err(|_| Error::Msg("подпись неверна".into()))
+}
+
 pub fn b64u_dec(text: &str) -> Result<Vec<u8>> {
     URL_SAFE_NO_PAD
         .decode(text)

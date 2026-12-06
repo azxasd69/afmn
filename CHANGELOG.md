@@ -34,3 +34,4 @@
 - Лимиты частоты на узле: зоны `afmn_api` (10 r/s, burst 20) и `afmn_announce` (2 r/s, burst 5), проверены серией запросов. Добавлен `tests/smoke-federation.ps1` и план оставшихся работ P1 (`docs/plan-p1-remaining.md`).
 - Индексер получил `GET /providers/<cid>`: адреса провайдеров из BitTorrent DHT с кэшем 60 секунд, ограничением поиска и ответом 503 при недоступности DHT. Проверено на afmn.tech.
 - Добавлен `tests/smoke-providers.ps1`: проверка endpoint `/providers/<cid>` и ответа 400 на некорректный CID.
+- Добавлены conformance-векторы (`tests/vectors`: CID, JCS, Меркл, Ed25519, 13 случаев), проверка `cargo test --test conformance` и команда `afm conform`. Добавлен CI (GitHub Actions): fmt, clippy, тесты, conform, Python-тесты и валидация схемы.

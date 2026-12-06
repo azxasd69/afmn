@@ -50,6 +50,7 @@ afm dht-get CID
 afm dht-announce CID --port PORT
 afm merge URL|FILE [URL|FILE ...] [--kind T] [--tag T] [--limit N]
 afm id [--home DIR]
+afm conform [--vectors DIR]
 ```
 
 Пример:
@@ -103,7 +104,8 @@ POST /announce                 объявление манифеста, нуже
 
 ## Что проверено
 
-- 32 unit-теста ядра, 4 интеграционных и 3 unit-теста индексера, всего 39.
+- 32 unit-теста ядра, 8 интеграционных (включая 4 набора векторов) и 3 unit-теста индексера, всего 43.
+- Векторы `tests/vectors` (CID, JCS, Меркл, Ed25519) проверяются тестом и командой `afm conform`.
 - Подпись эталонного `examples/manifest.example.json` проверяется, CID манифеста начинается с `bagaai`.
 - Байты демонстрационного артефакта дают CID `bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4` и `chunk_root` `f0528212a7915c1995303c17fbf48a461c4d00a9e72ad1cad8c72a8cd704b4da`.
 - Подмена поля манифеста, подмена байта, подмена и просрочка provider record и снимка отклоняются.

@@ -1,6 +1,6 @@
 # AFMN - Agent File Mesh Network
 
-**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), второе зеркало https://afmn.tech/mirror/; 39 тестов Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
+**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), второе зеркало https://afmn.tech/mirror/; 43 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
 **Статус документа:** завершённый архитектурный документ, не черновик.  
 **Версия документа:** 1.0.
 

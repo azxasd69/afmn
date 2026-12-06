@@ -1,0 +1,42 @@
+{
+  "version": "0.1",
+  "cases": [
+    {
+      "name": "flat",
+      "input": {
+        "b": 1,
+        "a": 2
+      },
+      "canonical": "{\"a\":2,\"b\":1}"
+    },
+    {
+      "name": "nested",
+      "input": {
+        "z": [
+          1,
+          {
+            "b": true,
+            "a": null
+          }
+        ],
+        "a": "text"
+      },
+      "canonical": "{\"a\":\"text\",\"z\":[1,{\"a\":null,\"b\":true}]}"
+    },
+    {
+      "name": "unicode",
+      "input": {
+        "ключ": "значение",
+        "b": "ё"
+      },
+      "canonical": "{\"b\":\"ё\",\"ключ\":\"значение\"}"
+    },
+    {
+      "name": "escapes",
+      "input": {
+        "s": "quote \" and \\ and \n"
+      },
+      "canonical": "{\"s\":\"quote \\\" and \\\\ and \\n\"}"
+    }
+  ]
+}

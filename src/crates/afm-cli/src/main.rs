@@ -2,6 +2,9 @@ use std::io::Write;
 use std::net::ToSocketAddrs;
 use std::path::{Path, PathBuf};
 
+use afm_core::chunk;
+use afm_core::cid as cid_mod;
+use afm_core::crypto;
 use afm_core::dht;
 use afm_core::discovery;
 use afm_core::index::{self, Query};
@@ -41,6 +44,7 @@ fn run() -> Result<()> {
         "dht-ping" => cmd_dht_ping(rest),
         "dht-get" => cmd_dht_get(rest),
         "dht-announce" => cmd_dht_announce(rest),
+        "conform" => cmd_conform(rest),
         "merge" => cmd_merge(rest),
         "id" => cmd_id(rest),
         "help" | "--help" | "-h" => {
@@ -69,6 +73,7 @@ fn usage() {
     println!("  afm dht-ping [--node HOST:PORT]");
     println!("  afm dht-get CID");
     println!("  afm dht-announce CID --port PORT");
+    println!("  afm conform [--vectors DIR]");
     println!("  afm merge URL|FILE [URL|FILE ...] [--kind T] [--tag T] [--limit N]");
     println!("  afm id [--home DIR]");
 }
@@ -358,6 +363,92 @@ fn cmd_dht_announce(args: &[String]) -> Result<()> {
     println!("ключ DHT: {}", dht::infohash_hex(cid));
     println!("объявление приняли узлов: {accepted}");
     Ok(())
+}
+
+fn cmd_conform(args: &[String]) -> Result<()> {
+    let dir = flag(args, "--vectors").unwrap_or("tests/vectors");
+    let root = Path::new(dir);
+    if !root.is_dir() {
+        return Err(anyhow!("нет каталога векторов: {dir}"));
+    }
+    let mut passed = 0usize;
+    let mut failed = 0usize;
+
+    let cid_file: Value = serde_json::from_str(&std::fs::read_to_string(root.join("cid.json"))?)?;
+    for case in cid_file["cases"].as_array().cloned().unwrap_or_default() {
+        let name = case["name"].as_str().unwrap_or("");
+        let data = hex::decode(case["data_hex"].as_str().unwrap_or(""))?;
+        let raw_ok = cid_mod::cid_raw(&data) == case["cid_raw"].as_str().unwrap_or("");
+        let json_ok = cid_mod::cid_json(&data) == case["cid_json"].as_str().unwrap_or("");
+        report_line("cid", name, raw_ok && json_ok, &mut passed, &mut failed);
+    }
+
+    let jcs_file: Value = serde_json::from_str(&std::fs::read_to_string(root.join("jcs.json"))?)?;
+    for case in jcs_file["cases"].as_array().cloned().unwrap_or_default() {
+        let name = case["name"].as_str().unwrap_or("");
+        let canonical = afm_core::util::jcs(&case["input"])?;
+        report_line(
+            "jcs",
+            name,
+            canonical == case["canonical"].as_str().unwrap_or(""),
+            &mut passed,
+            &mut failed,
+        );
+    }
+
+    let merkle_file: Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("merkle.json"))?)?;
+    for case in merkle_file["cases"].as_array().cloned().unwrap_or_default() {
+        let name = case["name"].as_str().unwrap_or("");
+        let length = case["length"].as_u64().unwrap_or(0) as usize;
+        let data: Vec<u8> = (0..length).map(|index| (index % 251) as u8).collect();
+        let root_hex = chunk::root_hex(&data);
+        report_line(
+            "merkle",
+            name,
+            root_hex == case["root_hex"].as_str().unwrap_or(""),
+            &mut passed,
+            &mut failed,
+        );
+    }
+
+    let ed_file: Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("ed25519.json"))?)?;
+    for case in ed_file["cases"].as_array().cloned().unwrap_or_default() {
+        let name = case["name"].as_str().unwrap_or("");
+        let seed_bytes = hex::decode(case["seed_hex"].as_str().unwrap_or(""))?;
+        let seed: [u8; 32] = seed_bytes
+            .try_into()
+            .map_err(|_| anyhow!("seed не 32 байта"))?;
+        let public = crypto::public_from_seed(seed);
+        let public_ok = hex::encode(public) == case["public_hex"].as_str().unwrap_or("");
+        let message = hex::decode(case["message_hex"].as_str().unwrap_or(""))?;
+        let signature = hex::decode(case["signature_hex"].as_str().unwrap_or(""))?;
+        let signature_ok = crypto::verify_bytes(&message, &signature, &public).is_ok();
+        report_line(
+            "ed25519",
+            name,
+            public_ok && signature_ok,
+            &mut passed,
+            &mut failed,
+        );
+    }
+
+    println!("итог: {passed} принято, {failed} провалено");
+    if failed > 0 {
+        return Err(anyhow!("{failed} векторов не совпали"));
+    }
+    Ok(())
+}
+
+fn report_line(kind: &str, name: &str, ok: bool, passed: &mut usize, failed: &mut usize) {
+    if ok {
+        *passed += 1;
+        println!("PASS {kind}/{name}");
+    } else {
+        *failed += 1;
+        println!("FAIL {kind}/{name}");
+    }
 }
 
 fn cmd_merge(args: &[String]) -> Result<()> {

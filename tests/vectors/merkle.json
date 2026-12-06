@@ -1,0 +1,40 @@
+{
+  "version": "0.1",
+  "cases": [
+    {
+      "name": "empty",
+      "length": 0,
+      "pattern": "i_mod_251",
+      "chunk_size": 262144,
+      "root_hex": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "name": "small",
+      "length": 100,
+      "pattern": "i_mod_251",
+      "chunk_size": 262144,
+      "root_hex": "1ef94039656ac7d0280821c8938aa75ddb703dc68e536e4e6816afbf960b5781"
+    },
+    {
+      "name": "one-chunk",
+      "length": 262144,
+      "pattern": "i_mod_251",
+      "chunk_size": 262144,
+      "root_hex": "065bbea92e56d6c3fe52d2fff79424f47c56d49e48068498aff1f8494107ff3c"
+    },
+    {
+      "name": "two-chunks",
+      "length": 262145,
+      "pattern": "i_mod_251",
+      "chunk_size": 262144,
+      "root_hex": "7e9847782a6c668c921a08c805b26c277d00ce174dd1446bb0f7f166254052ac"
+    },
+    {
+      "name": "three-chunks",
+      "length": 525288,
+      "pattern": "i_mod_251",
+      "chunk_size": 262144,
+      "root_hex": "e9ec1bb44111b58f4da90d7751b4b5de2b62b3fcd0f97282fb51c800ffb17a20"
+    }
+  ]
+}

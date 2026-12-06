@@ -1,0 +1,23 @@
+{
+  "version": "0.1",
+  "cases": [
+    {
+      "name": "empty",
+      "data_hex": "",
+      "cid_raw": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku",
+      "cid_json": "bagaaiera4oymiquy7qobjgx36tejs35zeqt24qpemsnzgtfeswmrw6csxbkq"
+    },
+    {
+      "name": "abc",
+      "data_hex": "616263",
+      "cid_raw": "bafkreif2pall7dybz7vecqka3zo24irdwabwdi4wc55jznaq75q7eaavvu",
+      "cid_json": "bagaaieraxj4bnp4pahh6uqkbidpf3lrceoyagyndsylxvhfucd7wd4qacwwq"
+    },
+    {
+      "name": "demo-artifact",
+      "data_hex": "41464d2064656d6f206172746966616374207064662d6578747261637420322e312e300a",
+      "cid_raw": "bafkreidg5afrfyzkhtgj3o4pzvnulnf6k6urgxhhujcbapfc652zrdobxa",
+      "cid_json": "bagaaieram3uawexdfi6mzhn3r7gvwrnuxzl2se2446reieb4ul3xlgenyg4a"
+    }
+  ]
+}
