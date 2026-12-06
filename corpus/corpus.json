@@ -10,7 +10,7 @@
     {
       "name": "afm-spec",
       "path": "spec/afmn-v0.1.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Спецификация протокола AFMN v0.1: артефакт, манифест, идентификаторы, обнаружение, обмен, передача.",
@@ -85,7 +85,7 @@
         "pilot",
         "status"
       ],
-      "version": "0.1.4"
+      "version": "0.1.5"
     },
     {
       "name": "afm-node-deployment",
@@ -101,7 +101,7 @@
     {
       "name": "afm-plan-detailed",
       "path": "docs/plan-detailed.md",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
@@ -113,7 +113,7 @@
     {
       "name": "afm-pilot-plan",
       "path": "docs/plan-network-pilot.md",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
@@ -479,6 +479,19 @@
       "tags": [
         "adr",
         "nostr"
+      ]
+    },
+    {
+      "name": "afm-adr-0017",
+      "path": "docs/decisions/ADR-0017-nostr-import.md",
+      "kind": "document",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0017: импорт объявлений Nostr в индексер командой оператора, проверки и идемпотентность.",
+      "tags": [
+        "adr",
+        "nostr",
+        "indexer"
       ]
     }
   ]

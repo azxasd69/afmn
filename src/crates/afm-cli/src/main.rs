@@ -1,3 +1,4 @@
+mod httpc;
 mod nostr_cmd;
 
 use std::io::Write;
@@ -53,6 +54,8 @@ fn run() -> Result<()> {
         "nostr-key" => nostr_cmd::cmd_nostr_key(rest),
         "nostr-announce" => nostr_cmd::cmd_nostr_announce(rest),
         "nostr-find" => nostr_cmd::cmd_nostr_find(rest),
+        "nostr-watch" => nostr_cmd::cmd_nostr_watch(rest),
+        "nostr-import" => nostr_cmd::cmd_nostr_import(rest),
         "help" | "--help" | "-h" => {
             usage();
             Ok(())
@@ -85,7 +88,10 @@ fn usage() {
     println!("  afm id [--home DIR]");
     println!("  afm nostr-key [--home DIR]");
     println!("  afm nostr-announce CID --relay URL [--relay URL] [--home DIR]");
-    println!("  afm nostr-find --relay URL [--cid CID] [--tag TAG] [--limit N]");
+    println!("  afm nostr-find --relay URL [--cid CID] [--tag TAG] [--author HEX] [--limit N]");
+    println!("  afm nostr-watch --relay URL [--tag TAG] [--seconds N]");
+    println!("  afm nostr-import --relay URL --indexer URL [--source URL]");
+    println!("                    [--cid CID] [--tag TAG] [--token T | --token-file F] [--blob] [--dry-run]");
 }
 
 fn home(args: &[String]) -> PathBuf {
