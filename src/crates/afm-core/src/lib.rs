@@ -8,6 +8,7 @@ pub mod discovery;
 pub mod error;
 pub mod index;
 pub mod manifest;
+pub mod nostr;
 pub mod sha1;
 pub mod snapshot;
 pub mod store;

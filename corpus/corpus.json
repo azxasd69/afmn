@@ -10,7 +10,7 @@
     {
       "name": "afm-spec",
       "path": "spec/afmn-v0.1.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Спецификация протокола AFMN v0.1: артефакт, манифест, идентификаторы, обнаружение, обмен, передача.",
@@ -85,7 +85,7 @@
         "pilot",
         "status"
       ],
-      "version": "0.1.2"
+      "version": "0.1.4"
     },
     {
       "name": "afm-node-deployment",
@@ -101,7 +101,7 @@
     {
       "name": "afm-plan-detailed",
       "path": "docs/plan-detailed.md",
-      "version": "0.1.6",
+      "version": "0.1.8",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
@@ -113,7 +113,7 @@
     {
       "name": "afm-pilot-plan",
       "path": "docs/plan-network-pilot.md",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
@@ -467,6 +467,18 @@
       "tags": [
         "trademark",
         "research"
+      ]
+    },
+    {
+      "name": "afm-adr-0016",
+      "path": "docs/decisions/ADR-0016-nostr-binding.md",
+      "kind": "document",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0016: привязка объявлений к Nostr, kind 1063, теги, отдельный ключ secp256k1.",
+      "tags": [
+        "adr",
+        "nostr"
       ]
     }
   ]

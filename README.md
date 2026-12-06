@@ -4,7 +4,7 @@
 
 Репозиторий: https://github.com/azxasd69/afmn. Каталог: https://afmn.tech/.
 
-**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/, каталог из 39 артефактов с лицензиями SPDX; 43 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
+**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/, каталог из 40 артефактов с лицензиями SPDX, объявления в Nostr (kind 1063, подпись secp256k1); 43 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
 **Статус документа:** завершённый архитектурный документ, не черновик.  
 **Версия документа:** 1.0.
 
@@ -253,6 +253,7 @@ MVP охватывает полный продуктовый контур, а н
 - [ADR-0013: пилотный узел переведён на Rust](docs/decisions/ADR-0013-rust-pilot.md)
 - [ADR-0014: обнаружение через BitTorrent DHT](docs/decisions/ADR-0014-dht-discovery.md)
 - [ADR-0015: политика зависимостей](docs/decisions/ADR-0015-dependencies.md)
+- [ADR-0016: привязка объявлений к Nostr](docs/decisions/ADR-0016-nostr-binding.md)
 
 ## 2. Выбор стека технологий
 
@@ -1024,6 +1025,9 @@ afm provider <cid> --transport https://afmn.tech
 afm dht-get <manifest-cid>
 afm merge https://afmn.tech/snapshot https://afmn.tech/mirror/snapshot
 afm conform
+afm nostr-key
+afm nostr-announce <manifest-cid> --relay wss://nos.lol
+afm nostr-find --relay wss://nos.lol --cid <manifest-cid>
 ```
 
 Команды `resolve`, `pin` и `subscribe`, а также схема `afm://` описаны в спецификации, но в CLI ещё не реализованы: это Stage 2-3. Текущий список команд всегда доступен через `afm --help`.
@@ -1111,7 +1115,7 @@ MCP не ходит в сеть напрямую. Он вызывает лока
 
 **Состояние на 06.12.2026:** Stage 0 и Stage 1 закрыты: ядро и CLI собраны, формат локального хранилища описан в приложении A спецификации.
 
-Stage 2 в работе. Работает: provider records с подписью и сроком, локальный поиск, подписанные снимки индекса (раздел 7.4, ADR-0012), индексер `afm-indexer` с HTTP API, клиентское слияние источников, обнаружение через BitTorrent DHT (раздел 7.5, ADR-0014), самообъявление CID (`--dht-announce-port 443`, интервал 1800 с). Три источника отдают один и тот же корпус: основной узел, зеркало `https://afmn.tech/mirror/` и второй узел `https://afmn.tech/node2/` на рабочей машине; слияние трёх снимков даёт 3 источника в порядке и 39 записей без дублей.
+Stage 2 в работе. Работает: provider records с подписью и сроком, локальный поиск, подписанные снимки индекса (раздел 7.4, ADR-0012), индексер `afm-indexer` с HTTP API, клиентское слияние источников, обнаружение через BitTorrent DHT (раздел 7.5, ADR-0014), самообъявление CID (`--dht-announce-port 443`, интервал 1800 с). Три источника отдают один и тот же корпус: основной узел, зеркало `https://afmn.tech/mirror/` и второй узел `https://afmn.tech/node2/` на рабочей машине; слияние трёх снимков даёт 3 источника в порядке и 40 записей без дублей.
 
 Каталог наполнен: 33 собственных артефакта с явными лицензиями SPDX (24 под CC-BY-4.0, 5 под CC0-1.0, 4 под Apache-2.0), состав и публикация - `corpus/README.md` и `tools/publish/publish_corpus.py`. Тесты: 43 Rust (32 unit, 8 интеграционных, 3 у индексера) и 7 Python.
 

@@ -1,3 +1,5 @@
+mod nostr_cmd;
+
 use std::io::Write;
 use std::net::ToSocketAddrs;
 use std::path::{Path, PathBuf};
@@ -48,6 +50,9 @@ fn run() -> Result<()> {
         "conform" => cmd_conform(rest),
         "merge" => cmd_merge(rest),
         "id" => cmd_id(rest),
+        "nostr-key" => nostr_cmd::cmd_nostr_key(rest),
+        "nostr-announce" => nostr_cmd::cmd_nostr_announce(rest),
+        "nostr-find" => nostr_cmd::cmd_nostr_find(rest),
         "help" | "--help" | "-h" => {
             usage();
             Ok(())
@@ -78,6 +83,9 @@ fn usage() {
     println!("  afm conform [--vectors DIR]");
     println!("  afm merge URL|FILE [URL|FILE ...] [--kind T] [--tag T] [--limit N]");
     println!("  afm id [--home DIR]");
+    println!("  afm nostr-key [--home DIR]");
+    println!("  afm nostr-announce CID --relay URL [--relay URL] [--home DIR]");
+    println!("  afm nostr-find --relay URL [--cid CID] [--tag TAG] [--limit N]");
 }
 
 fn home(args: &[String]) -> PathBuf {
