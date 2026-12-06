@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -101,8 +102,20 @@ fn run() -> Result<(), String> {
         .unwrap_or(0);
     let announce_interval: u64 = flag(&args, "--dht-interval")
         .and_then(|value| value.parse().ok())
-        .unwrap_or(1800)
+        .unwrap_or(600)
         .max(60);
+    let announce_workers: usize = flag(&args, "--dht-workers")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(4)
+        .clamp(1, 8);
+    let announce_timeout_ms: u64 = flag(&args, "--dht-timeout-ms")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(700)
+        .clamp(200, 5000);
+    let announce_queries: usize = flag(&args, "--dht-queries")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(16)
+        .clamp(1, 40);
     let node = Node::new(PathBuf::from(&home));
     node.init().map_err(|error| error.to_string())?;
     let did = node.did().map_err(|error| error.to_string())?;
@@ -129,9 +142,23 @@ fn run() -> Result<(), String> {
 
     if announce_port > 0 {
         let shared = Arc::clone(&state);
+        let plan = DhtPlan {
+            port: announce_port,
+            workers: announce_workers,
+            timeout_ms: announce_timeout_ms,
+            queries: announce_queries,
+            interval: announce_interval,
+        };
         std::thread::spawn(move || loop {
-            announce_all(&shared, announce_port);
-            std::thread::sleep(Duration::from_secs(announce_interval));
+            let started = Instant::now();
+            announce_pass(&shared, plan);
+            let pass = started.elapsed().as_secs();
+            let pause = plan.interval.saturating_sub(pass).max(60);
+            println!(
+                "dht: пауза {pause} с (проход {pass} с, интервал {})",
+                plan.interval
+            );
+            std::thread::sleep(Duration::from_secs(pause));
         });
     }
 
@@ -188,31 +215,89 @@ fn build_snapshot(state: &State) -> Result<Value, String> {
 
 /// Объявляет все CID узла в публичном BitTorrent DHT. Ошибки только логируются:
 /// без DHT узел продолжает работать как обычный индексер.
-fn announce_all(state: &Shared, port: u16) {
+#[derive(Clone, Copy)]
+struct DhtPlan {
+    port: u16,
+    workers: usize,
+    timeout_ms: u64,
+    queries: usize,
+    interval: u64,
+}
+
+/// Один проход объявлений: CIDs делятся между воркерами, свежие идут первыми.
+fn announce_pass(state: &Shared, plan: DhtPlan) {
     let cids: Vec<String> = match state.lock() {
-        Ok(guard) => guard.entries.keys().cloned().collect(),
+        Ok(guard) => {
+            let mut list: Vec<(String, String)> = guard
+                .entries
+                .iter()
+                .map(|(cid, entry)| {
+                    (
+                        cid.clone(),
+                        entry
+                            .get("created_at")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_string(),
+                    )
+                })
+                .collect();
+            list.sort_by(|left, right| right.1.cmp(&left.1));
+            list.into_iter().map(|(cid, _)| cid).collect()
+        }
         Err(_) => return,
     };
     if cids.is_empty() {
         return;
     }
-    let mut client = match dht::Client::new() {
-        Ok(client) => client,
-        Err(error) => {
-            println!("dht: клиент не создан: {error}");
-            return;
+    let total = cids.len();
+    let workers = plan.workers.clamp(1, 8).min(total);
+    let accepted = AtomicUsize::new(0);
+    let failed = AtomicUsize::new(0);
+    let started = Instant::now();
+    std::thread::scope(|scope| {
+        for worker in 0..workers {
+            let slice: Vec<String> = cids.iter().skip(worker).step_by(workers).cloned().collect();
+            let accepted = &accepted;
+            let failed = &failed;
+            scope.spawn(move || {
+                let mut client = match dht::Client::new() {
+                    Ok(client) => client,
+                    Err(error) => {
+                        println!("dht[{worker}]: клиент не создан: {error}");
+                        return;
+                    }
+                };
+                client.set_limits(plan.timeout_ms, plan.queries);
+                if let Err(error) = client.bootstrap() {
+                    println!("dht[{worker}]: точки входа недоступны: {error}");
+                    failed.fetch_add(slice.len(), Ordering::Relaxed);
+                    return;
+                }
+                for cid in slice {
+                    match client.announce(&cid, plan.port) {
+                        Ok(count) if count > 0 => {
+                            accepted.fetch_add(1, Ordering::Relaxed);
+                        }
+                        Ok(_) => {
+                            failed.fetch_add(1, Ordering::Relaxed);
+                            println!("dht[{worker}]: {cid} никто не принял");
+                        }
+                        Err(error) => {
+                            failed.fetch_add(1, Ordering::Relaxed);
+                            println!("dht[{worker}]: {cid} ошибка: {error}");
+                        }
+                    }
+                }
+            });
         }
-    };
-    if let Err(error) = client.bootstrap() {
-        println!("dht: точки входа недоступны: {error}");
-        return;
-    }
-    for cid in cids {
-        match client.announce(&cid, port) {
-            Ok(accepted) => println!("dht: {cid} принят {accepted} узлами"),
-            Err(error) => println!("dht: {cid} не объявлен: {error}"),
-        }
-    }
+    });
+    println!(
+        "dht: проход {total} CID, принято {}, отказов {}, {:.1} с, потоков {workers}",
+        accepted.load(Ordering::Relaxed),
+        failed.load(Ordering::Relaxed),
+        started.elapsed().as_secs_f64()
+    );
 }
 
 fn handle(mut stream: TcpStream, state: Shared) -> std::io::Result<()> {

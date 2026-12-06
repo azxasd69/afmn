@@ -10,7 +10,7 @@
     {
       "name": "afm-spec",
       "path": "spec/afmn-v0.1.md",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Спецификация протокола AFMN v0.1: артефакт, манифест, идентификаторы, обнаружение, обмен, передача.",
@@ -85,7 +85,7 @@
         "pilot",
         "status"
       ],
-      "version": "0.1.6"
+      "version": "0.1.7"
     },
     {
       "name": "afm-node-deployment",
@@ -96,7 +96,8 @@
       "tags": [
         "node",
         "operations"
-      ]
+      ],
+      "version": "0.1.1"
     },
     {
       "name": "afm-plan-detailed",

@@ -11,7 +11,7 @@
 | Бинарь | `/opt/afm/bin/afm-indexer`, статическая сборка `x86_64-unknown-linux-musl` |
 | Данные | `/var/lib/afm`: `config.json`, `keys/author.ed25519`, `manifests/`, `blobs/` |
 | DID узла | `did:key:z6MkvfyH15rK45jB99555GtpdSWDtq4uyez7WrN2uj26NiDj` |
-| DHT | `--dht-announce-port 443 --dht-interval 1800` |
+| DHT | `--dht-announce-port 443 --dht-interval 600 --dht-workers 4 --dht-timeout-ms 700 --dht-queries 16` |
 | Запись | `PUT /v0.1/manifests/<cid>` и `PUT /v0.1/blobs/<cid>` с `X-AFM-Token` из `/etc/afm/env` |
 | Токен | не в репозитории; локальная копия для публикации вне проекта |
 
