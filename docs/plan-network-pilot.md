@@ -19,7 +19,7 @@
 | Спецификация | `spec/afmn-v0.1.md`, 518 строк, разделы 0-14 |
 | Схема и пример | `spec/schemas/manifest.schema.json`, `examples/manifest.example.json` |
 | Валидатор | `tools/validate_manifest.py`, только стандартная библиотека |
-| Тесты | 51 тест Rust (37 unit ядра, 3 unit CLI, 8 интеграционных, 3 индексера), 7 тестов Python |
+| Тесты | 53 теста Rust (38 unit ядра, 4 unit CLI, 8 интеграционных, 3 индексера), 7 тестов Python |
 | Код ядра | Rust-ядро, CLI `afm` и `afm-indexer` в `src/crates` |
 | Документы | README, PLAN, план детальный, план пилота, план P1, быстрый старт, чек-лист публикации, состояние пилота, размещение узлов, 11 ADR, 2 записки research |
 

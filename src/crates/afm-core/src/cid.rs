@@ -26,6 +26,24 @@ fn encode(prefix: &[u8], digest: &[u8; 32]) -> String {
     format!("b{text}")
 }
 
+/// Байты multihash из CID AFMN: ключ для IPFS DHT (sha2-256, 0x12 0x20).
+pub fn multihash(text: &str) -> Option<Vec<u8>> {
+    if !is_cid(text) {
+        return None;
+    }
+    let raw = data_encoding::BASE32_NOPAD
+        .decode(text[1..].to_ascii_uppercase().as_bytes())
+        .ok()?;
+    if raw.len() < 36 {
+        return None;
+    }
+    let start = raw.len() - 34;
+    if raw[start] != 0x12 || raw[start + 1] != 0x20 {
+        return None;
+    }
+    Some(raw[start..].to_vec())
+}
+
 pub fn is_cid(text: &str) -> bool {
     text.len() > 20
         && text.starts_with('b')
@@ -49,6 +67,16 @@ mod tests {
     #[test]
     fn json_cid_starts_with_bagaai() {
         assert!(cid_json(b"{}").starts_with("bagaai"));
+    }
+
+    #[test]
+    fn multihash_matches_digest() {
+        let cid = cid_raw(b"abc");
+        let hash = multihash(&cid).expect("multihash");
+        assert_eq!(hash.len(), 34);
+        assert_eq!(&hash[..2], &[0x12, 0x20]);
+        assert_eq!(&hash[2..], &sha256(b"abc"));
+        assert!(multihash("bafkrei").is_none());
     }
 
     #[test]

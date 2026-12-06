@@ -16,3 +16,6 @@ serde_json = "1"
 tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 webpki-roots = "1"
+libp2p = { version = "0.57", features = ["tokio", "tcp", "noise", "yamux", "kad", "identify", "dns", "macros"] }
+futures = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }

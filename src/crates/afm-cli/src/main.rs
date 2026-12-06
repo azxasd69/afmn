@@ -1,4 +1,5 @@
 mod httpc;
+mod ipfs;
 mod nostr_cmd;
 
 use std::io::Write;
@@ -56,6 +57,9 @@ fn run() -> Result<()> {
         "nostr-find" => nostr_cmd::cmd_nostr_find(rest),
         "nostr-watch" => nostr_cmd::cmd_nostr_watch(rest),
         "nostr-import" => nostr_cmd::cmd_nostr_import(rest),
+        "ipfs-provide" => cmd_ipfs_provide(rest),
+        "ipfs-find" => cmd_ipfs_find(rest),
+        "resolve" => cmd_resolve(rest),
         "help" | "--help" | "-h" => {
             usage();
             Ok(())
@@ -90,6 +94,9 @@ fn usage() {
     println!("  afm nostr-announce CID --relay URL [--relay URL] [--home DIR]");
     println!("  afm nostr-find --relay URL [--cid CID] [--tag TAG] [--author HEX] [--limit N]");
     println!("  afm nostr-watch --relay URL [--tag TAG] [--seconds N]");
+    println!("  afm ipfs-provide CID [--listen ADDR] [--peer ADDR] [--bootstrap] [--seconds N]");
+    println!("  afm ipfs-find CID [--peer ADDR] [--bootstrap] [--seconds N]");
+    println!("  afm resolve CID [--peer ADDR] [--bootstrap] [--no-bt|--no-ipfs] [--seconds N]");
     println!("  afm nostr-import --relay URL --indexer URL [--source URL]");
     println!("                    [--cid CID] [--tag TAG] [--token T | --token-file F] [--blob] [--dry-run]");
 }
@@ -556,6 +563,110 @@ fn cmd_merge(args: &[String]) -> Result<()> {
     );
     for error in &report.errors {
         println!("  {error}");
+    }
+    Ok(())
+}
+
+fn multiaddrs(args: &[String], name: &str) -> anyhow::Result<Vec<libp2p::Multiaddr>> {
+    let mut list = Vec::new();
+    for value in flags(args, name) {
+        let address: libp2p::Multiaddr = value
+            .parse()
+            .map_err(|error| anyhow!("адрес {value}: {error}"))?;
+        list.push(address);
+    }
+    Ok(list)
+}
+
+fn cmd_ipfs_provide(args: &[String]) -> anyhow::Result<()> {
+    let cid = args
+        .iter()
+        .find(|item| !item.starts_with("--") && !item.contains('/') && !item.contains('.'))
+        .ok_or_else(|| anyhow!("нужен CID"))?;
+    let listen = multiaddrs(args, "--listen")?;
+    let mut peers = multiaddrs(args, "--peer")?;
+    if args.iter().any(|item| item == "--bootstrap") {
+        for value in ipfs::BOOTSTRAP {
+            peers.push(value.parse()?);
+        }
+    }
+    let seconds = flag(args, "--seconds")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(300);
+    ipfs::provide(cid, listen, peers, seconds)
+}
+
+fn cmd_ipfs_find(args: &[String]) -> anyhow::Result<()> {
+    let cid = args
+        .iter()
+        .find(|item| !item.starts_with("--") && !item.contains('/') && !item.contains('.'))
+        .ok_or_else(|| anyhow!("нужен CID"))?;
+    let listen = multiaddrs(args, "--listen")?;
+    let mut peers = multiaddrs(args, "--peer")?;
+    if args.iter().any(|item| item == "--bootstrap") {
+        for value in ipfs::BOOTSTRAP {
+            peers.push(value.parse()?);
+        }
+    }
+    let seconds = flag(args, "--seconds")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(30);
+    let found = ipfs::find(cid, listen, peers, seconds)?;
+    println!("провайдеров: {}", found.len());
+    if found.is_empty() {
+        return Err(anyhow!("провайдеры не найдены"));
+    }
+    Ok(())
+}
+
+fn cmd_resolve(args: &[String]) -> anyhow::Result<()> {
+    let cid = args
+        .iter()
+        .find(|item| !item.starts_with("--") && !item.contains('/') && !item.contains('.'))
+        .ok_or_else(|| anyhow!("нужен CID"))?;
+    let no_bt = args.iter().any(|item| item == "--no-bt");
+    let no_ipfs = args.iter().any(|item| item == "--no-ipfs");
+    if no_bt && no_ipfs {
+        return Err(anyhow!("оба источника отключены"));
+    }
+    let seconds = flag(args, "--seconds")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(20);
+    let mut total = 0usize;
+    if !no_bt {
+        let mut client = afm_core::dht::Client::new()?;
+        client.set_limits(2500, 40);
+        let result = client.bootstrap().and_then(|_| client.get_peers(cid));
+        match result {
+            Ok(peers) => {
+                println!("BitTorrent DHT: {}", peers.len());
+                for address in &peers {
+                    println!("  {address}");
+                }
+                total += peers.len();
+            }
+            Err(error) => println!("BitTorrent DHT: ошибка {error}"),
+        }
+    }
+    if !no_ipfs {
+        let listen = multiaddrs(args, "--listen")?;
+        let mut peers = multiaddrs(args, "--peer")?;
+        if args.iter().any(|item| item == "--bootstrap") {
+            for value in ipfs::BOOTSTRAP {
+                peers.push(value.parse()?);
+            }
+        }
+        match ipfs::find(cid, listen, peers, seconds) {
+            Ok(found) => {
+                println!("IPFS DHT: {}", found.len());
+                total += found.len();
+            }
+            Err(error) => println!("IPFS DHT: ошибка {error}"),
+        }
+    }
+    println!("провайдеров всего: {total}");
+    if total == 0 {
+        return Err(anyhow!("провайдеры не найдены"));
     }
     Ok(())
 }
