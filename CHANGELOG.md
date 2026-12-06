@@ -2,6 +2,27 @@
 
 Все заметные изменения проекта фиксируются здесь. Формат - свободный, версии - по спецификации.
 
+## 06.12.2026 - почта afmn.tech включена, DNSSEC ограничен зоной
+
+Добавлено:
+
+- DNS: MX `10 afmn.tech.`, SPF, DKIM (селектор `mail`), DMARC `p=none` с `rua`, CAA `letsencrypt.org` внесены в панели reg.ru и подтверждены `tools/net/check_dns.py` (7 из 9 проверок, остались DS и DNSKEY).
+- `tools/net/check_dns.py`: девять проверок через DNS-over-HTTPS, код 1 при расхождениях.
+- `docs/dns-afmn-records.md`: блок записей для панели и разбор ограничения DNSSEC.
+
+Изменено:
+
+- Алиасы `@afmn.tech`, `security@`, `hello@` пересылают на Gmail владельца и локального root.
+- postsrsd: `SRS_EXCLUDE_DOMAINS=afmn.tech`, иначе отправитель переписывался в itsfz.ru и DMARC не выравнивался.
+- OpenDKIM: строка `*@afmn.tech` перенесена выше catch-all, подпись стала `d=afmn.tech`.
+
+Проверено:
+
+- Входящее письмо с Gmail: SPF pass, доставлено и переслано на Gmail (250 OK).
+- Исходящее с `security@afmn.tech`: `dkim=pass` (d=afmn.tech), `spf=pass`, `dmarc=pass` в Gmail.
+- DNSSEC для `.tech` в reg.ru недоступен: справка ограничивает услугу зонами `.ru`, `.su`, `.рф`, `.com`, `.net`, `.name`.
+
+
 ## 06.12.2026 - корпус, второй узел, почта, политика зависимостей
 
 Добавлено:

@@ -4,7 +4,7 @@
 
 ## 1. Почта afmn.tech
 
-Сделано 06.12.2026 на сервере: `afmn.tech` добавлен в Postfix (`virtual_alias_domains`), `security@` и `hello@` пересылаются на Gmail владельца, создан DKIM-ключ 2048 бит (селектор `mail`), OpenDKIM подписывает домен. Осталось добавить DNS-записи из `docs/dns-afmn-records.md` (нужен вход в панель reg.ru) и проверить письмо.
+Сделано 06.12.2026 полностью: домен в Postfix (`virtual_alias_domains`), `security@` и `hello@` пересылаются на Gmail владельца, DKIM 2048 бит (селектор `mail`), записи MX, SPF, DKIM, DMARC и CAA внесены в панели reg.ru. Проверено: входящее письмо с Gmail доставлено и переслано, исходящее с `security@afmn.tech` получило `dkim=pass` (d=afmn.tech), `spf=pass`, `dmarc=pass`. Правка по ходу: postsrsd переписывал отправителя afmn.tech в itsfz.ru, добавлено `SRS_EXCLUDE_DOMAINS=afmn.tech`; в таблице OpenDKIM строка `*@afmn.tech` стояла после catch-all, порядок исправлен.
 
 Порядок:
 
@@ -18,7 +18,7 @@
 
 ## 2. Защита DNS
 
-Подготовлено: точные записи и порядок включения в `docs/dns-afmn-records.md`. Включение требует панели reg.ru.
+Проверено 06.12.2026: reg.ru не поддерживает DNSSEC для `.tech` (только `.ru`, `.su`, `.рф`, `.com`, `.net`, `.name` и только с Premium DNS). CAA внесён. Варианты включения: Cloudflare DNS с DS через поддержку reg.ru или перенос регистратора; описаны в `docs/dns-afmn-records.md`.
 
 1. DNSSEC: включить подпись зоны у reg.ru, добавить DS-запись в родительскую зону `.tech`, проверить `dig +dnssec` и валидацию на публичных резолверах.
 2. CAA: `0 issue "letsencrypt.org"`, при необходимости `0 issuewild "letsencrypt.org"`.
