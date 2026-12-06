@@ -8,6 +8,7 @@
 - Публичный узел `https://afmn.tech/`: каталог, карточка артефакта, поиск, манифесты, блобы с `Range`, подписанный снимок индекса, `/spec`, `/.well-known/afm.json`.
 - Второе зеркало `https://afmn.tech/mirror/` со своим ключом и своими данными.
 - Второй узел `https://afmn.tech/node2/` на рабочей машине: свой DID, тот же корпус, выход через обратный SSH-туннель.
+- Обмен по libp2p: протокол `/afm/0.1.0`, ANNOUNCE с подписанным манифестом, RECEIPT с проверкой подписи и CID, повтор идемпотентен (`afm p2p-serve`, `afm p2p-send`, `tests/smoke-p2p.ps1`).
 - Обнаружение через IPFS DHT: `afm ipfs-provide` объявляет CID провайдером через libp2p Kademlia, `afm ipfs-find` находит провайдера, `afm resolve` объединяет IPFS DHT и BitTorrent DHT (флаги `--no-bt` и `--no-ipfs`). Проверено локально (`tests/smoke-ipfs.ps1`) и публично: один resolve вернул провайдера из каждой DHT.
 - Обнаружение через BitTorrent DHT: узел объявляет свои CID при старте и каждые 30 минут, `afm dht-get` находит провайдера с другой машины без участия индексеров.
 - Федерация: `afm merge` трёх снимков (основной узел, зеркало, второй узел) даёт 3 источника в порядке и 40 записей без дублей.
@@ -21,7 +22,7 @@
 
 ## Чем проверено
 
-- 54 теста Rust: 38 unit ядра, 4 unit CLI (HTTP-клиент и bootstrap libp2p), 8 интеграционных (4 conformance и 4 эталонных), 4 у индексера. `clippy -D warnings` и `fmt --check` чистые.
+- 57 тестов Rust: 41 unit ядра (включая конверт сообщений), 4 unit CLI, 8 интеграционных (4 conformance и 4 эталонных), 4 у индексера. `clippy -D warnings` и `fmt --check` чистые.
 - 7 тестов Python: схема, манифест, подпись, Меркл, пилотный узел.
 - `afm conform` на 13 векторах: CID, JCS, Ed25519, Меркл.
 - Смоук-тесты: `tests/smoke-indexer.ps1`, `smoke-federation.ps1`, `smoke-providers.ps1`.
@@ -29,7 +30,7 @@
 
 ## Чего ещё нет
 
-- Matrix и libp2p: задачи AFMN-210 - AFMN-212 открыты; Nostr (AFMN-204) и IPFS DHT (AFMN-209) закрыты.
+- Matrix: задачи AFMN-210 и AFMN-212 открыты, нужен доступный homeserver; Nostr, IPFS DHT и libp2p-обмен закрыты.
 - Нагрузочный тест лимитов libp2p (число соединений, буферы) не проводился.
 - Отдельного слоя передачи: BitTorrent и HTTP Range есть на уровне узла, но очередь кусков и мультиисточник не сделаны.
 - Tor, I2P, offline-пакет и локальный mesh.

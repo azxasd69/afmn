@@ -4,7 +4,7 @@
 
 Репозиторий: https://github.com/azxasd69/afmn. Каталог: https://afmn.tech/.
 
-**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/, каталог из 43 артефактов с лицензиями SPDX, объявления в Nostr (kind 1063, подпись secp256k1) и их импорт в индексер (ADR-0016, ADR-0017), IPFS DHT на libp2p (ADR-0018); 54 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
+**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/, каталог из 44 артефакта с лицензиями SPDX, объявления в Nostr (kind 1063, подпись secp256k1) и их импорт в индексер (ADR-0016, ADR-0017), IPFS DHT на libp2p (ADR-0018), обмен по libp2p (ADR-0019); 57 тестов Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
 **Статус документа:** завершённый архитектурный документ, не черновик.  
 **Версия документа:** 1.0.
 
@@ -1032,6 +1032,8 @@ afm nostr-watch --relay wss://nos.lol --tag spec --seconds 30
 afm ipfs-provide <cid> --listen /ip4/127.0.0.1/tcp/19001 --seconds 60
 afm ipfs-find <cid> --peer /ip4/127.0.0.1/tcp/19001/p2p/<peer>
 afm resolve <cid> --peer <addr> [--no-bt|--no-ipfs]
+afm p2p-serve --listen /ip4/127.0.0.1/tcp/19110 --home <dir> --seconds 60
+afm p2p-send <manifest-cid> --peer /ip4/127.0.0.1/tcp/19110/p2p/<peer> --home <dir>
 afm nostr-import --relay wss://nos.lol --indexer https://afmn.tech --source https://afmn.tech --token-file <файл> --blob
 ```
 
@@ -1122,7 +1124,7 @@ MCP не ходит в сеть напрямую. Он вызывает лока
 
 Stage 2 в работе. Работает: provider records с подписью и сроком, локальный поиск, подписанные снимки индекса (раздел 7.4, ADR-0012), индексер `afm-indexer` с HTTP API, клиентское слияние источников, обнаружение через BitTorrent DHT (раздел 7.5, ADR-0014), самообъявление CID (`--dht-announce-port 443`, интервал 1800 с). Три источника отдают один и тот же корпус: основной узел, зеркало `https://afmn.tech/mirror/` и второй узел `https://afmn.tech/node2/` на рабочей машине; слияние трёх снимков даёт 3 источника в порядке и 40 записей без дублей.
 
-Каталог наполнен: 43 собственных артефакта с явными лицензиями SPDX (30 под CC-BY-4.0, 5 под CC0-1.0, 8 под Apache-2.0), состав и публикация - `corpus/README.md` и `tools/publish/publish_corpus.py`. Тесты: 54 Rust (38 unit ядра, 4 unit CLI, 8 интеграционных, 4 у индексера) и 7 Python.
+Каталог наполнен: 44 собственных артефакта с явными лицензиями SPDX (31 под CC-BY-4.0, 5 под CC0-1.0, 8 под Apache-2.0), состав и публикация - `corpus/README.md` и `tools/publish/publish_corpus.py`. Тесты: 57 Rust (41 unit ядра, 4 unit CLI, 8 интеграционных, 4 у индексера) и 7 Python.
 
 Портал: `https://afmn.tech/`, единственный адрес проекта. Пилотный узел переведён на Rust (ADR-0013), прежний путь `testib.ru/afm` снят. Почта домена работает: MX, SPF, DKIM и DMARC внесены и проверены, письма проходят с `dmarc=pass`; DNSSEC для `.tech` в reg.ru недоступен, варианты описаны в `docs/dns-afmn-records.md`.
 

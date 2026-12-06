@@ -102,6 +102,7 @@ cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --
 Публикация корпуса: `C:\Python314\python.exe D:\AFM\tools\publish\publish_corpus.py` (состав в `corpus/corpus.json`, токен из `D:\dev\keys\afm-indexer.token`, ключ публикатора в `.publish`). Сверка каталога с корпусом: `C:\Python314\python.exe D:\AFM\tools\publish\check_corpus.py` (код 0 - CID, версии и лицензии совпадают). Снятие устаревших манифестов на VPS: `python3 tools/publish/prune_node.py <cid>...`, затем `systemctl restart afm-indexer`.
 
 IPFS DHT: `afm ipfs-provide <cid> --listen /ip4/127.0.0.1/tcp/19001 --seconds 60`, `afm ipfs-find <cid> --peer /ip4/.../p2p/<peer>`, `afm resolve <cid> [--no-bt|--no-ipfs]` (libp2p Kademlia, ключ - multihash CID, ADR-0018).
+libp2p: `afm p2p-serve --listen ADDR --home DIR --seconds N`, `afm p2p-send CID --peer ADDR --home DIR` (протокол `/afm/0.1.0`, конверт 8.1, ADR-0019).
 Nostr: `afm nostr-key`, `afm nostr-announce <manifest-cid> --relay wss://nos.lol`, `afm nostr-find --relay wss://nos.lol --cid <cid>`, `afm nostr-watch --relay ... --tag ...`, `afm nostr-import --relay ... --indexer ... --source ... --token-file ... [--blob]` (событие kind 1063, ключ `keys/nostr.secp256k1`, ADR-0016, ADR-0017).
 
 Скачивание из сети с проверкой: `C:\Python314\python.exe D:\AFM\tools\net\pull.py <manifest-cid>` (манифест, куски по Range, CID, chunk_root, подпись), проверка готового файла - `--check <файл>`.

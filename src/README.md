@@ -104,7 +104,7 @@ POST /announce                 объявление манифеста, нуже
 
 ## Что проверено
 
-- 38 unit-тестов ядра, 4 unit-теста CLI (HTTP-клиент и bootstrap libp2p), 8 интеграционных (включая 4 набора векторов) и 3 unit-теста индексера, всего 53. Сетевой адаптер IPFS DHT (`ipfs.rs`) использует libp2p и живёт только в CLI.
+- 41 unit-тест ядра (включая конверт сообщений), 4 unit-теста CLI (HTTP-клиент и bootstrap libp2p), 8 интеграционных (включая 4 набора векторов) и 4 unit-теста индексера, всего 57. Сетевой адаптер IPFS DHT (`ipfs.rs`) использует libp2p и живёт только в CLI.
 - Векторы `tests/vectors` (CID, JCS, Меркл, Ed25519) проверяются тестом и командой `afm conform`.
 - Подпись эталонного `examples/manifest.example.json` проверяется, CID манифеста начинается с `bagaai`.
 - Байты демонстрационного артефакта дают CID `bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4` и `chunk_root` `f0528212a7915c1995303c17fbf48a461c4d00a9e72ad1cad8c72a8cd704b4da`.

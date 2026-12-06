@@ -10,7 +10,7 @@
     {
       "name": "afm-spec",
       "path": "spec/afmn-v0.1.md",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Спецификация протокола AFMN v0.1: артефакт, манифест, идентификаторы, обнаружение, обмен, передача.",
@@ -85,7 +85,7 @@
         "pilot",
         "status"
       ],
-      "version": "0.1.9"
+      "version": "0.1.10"
     },
     {
       "name": "afm-node-deployment",
@@ -102,7 +102,7 @@
     {
       "name": "afm-plan-detailed",
       "path": "docs/plan-detailed.md",
-      "version": "0.1.13",
+      "version": "0.1.14",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
@@ -114,7 +114,7 @@
     {
       "name": "afm-pilot-plan",
       "path": "docs/plan-network-pilot.md",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
@@ -521,6 +521,20 @@
         "tool",
         "monitor",
         "ops"
+      ]
+    },
+    {
+      "name": "afm-adr-0019",
+      "path": "docs/decisions/ADR-0019-libp2p-exchange.md",
+      "kind": "document",
+      "version": "0.1.0",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "ADR-0019: привязка обмена к libp2p, протокол /afm/0.1.0, ANNOUNCE и RECEIPT, идемпотентность.",
+      "tags": [
+        "adr",
+        "libp2p",
+        "exchange"
       ]
     }
   ]

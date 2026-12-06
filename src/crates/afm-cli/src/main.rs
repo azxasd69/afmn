@@ -1,6 +1,7 @@
 mod httpc;
 mod ipfs;
 mod nostr_cmd;
+mod p2p;
 
 use std::io::Write;
 use std::net::ToSocketAddrs;
@@ -60,6 +61,8 @@ fn run() -> Result<()> {
         "ipfs-provide" => cmd_ipfs_provide(rest),
         "ipfs-find" => cmd_ipfs_find(rest),
         "resolve" => cmd_resolve(rest),
+        "p2p-serve" => cmd_p2p_serve(rest),
+        "p2p-send" => cmd_p2p_send(rest),
         "help" | "--help" | "-h" => {
             usage();
             Ok(())
@@ -97,6 +100,8 @@ fn usage() {
     println!("  afm ipfs-provide CID [--listen ADDR] [--peer ADDR] [--bootstrap] [--seconds N]");
     println!("  afm ipfs-find CID [--peer ADDR] [--bootstrap] [--seconds N]");
     println!("  afm resolve CID [--peer ADDR] [--bootstrap] [--no-bt|--no-ipfs] [--seconds N]");
+    println!("  afm p2p-serve --listen ADDR [--listen ADDR] [--home DIR] [--seconds N]");
+    println!("  afm p2p-send CID --peer ADDR [--home DIR] [--seconds N]");
     println!("  afm nostr-import --relay URL --indexer URL [--source URL]");
     println!("                    [--cid CID] [--tag TAG] [--token T | --token-file F] [--blob] [--dry-run]");
 }
@@ -669,6 +674,32 @@ fn cmd_resolve(args: &[String]) -> anyhow::Result<()> {
         return Err(anyhow!("провайдеры не найдены"));
     }
     Ok(())
+}
+
+fn cmd_p2p_serve(args: &[String]) -> anyhow::Result<()> {
+    let listen = multiaddrs(args, "--listen")?;
+    if listen.is_empty() {
+        return Err(anyhow!("нужен --listen ADDR"));
+    }
+    let seconds = flag(args, "--seconds")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(300);
+    p2p::serve(home(args), listen, seconds)
+}
+
+fn cmd_p2p_send(args: &[String]) -> anyhow::Result<()> {
+    let cid = args
+        .iter()
+        .find(|item| !item.starts_with("--") && !item.contains('/') && !item.contains('.'))
+        .ok_or_else(|| anyhow!("нужен CID манифеста"))?;
+    let peers = multiaddrs(args, "--peer")?;
+    if peers.is_empty() {
+        return Err(anyhow!("нужен --peer ADDR"));
+    }
+    let seconds = flag(args, "--seconds")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(30);
+    p2p::send(home(args), cid.to_string(), peers, seconds)
 }
 
 fn http_get(url: &str) -> Result<String> {
