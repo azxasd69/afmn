@@ -30,6 +30,7 @@ cargo test
 cargo run --bin afm -- conform --vectors ../tests/vectors
 
 cd ..
+python -m pip install cryptography   # нужно тестам пилотного узла
 python -m unittest discover -s tests -p "test_*.py"
 python tools/validate_manifest.py spec/schemas/manifest.schema.json examples/manifest.example.json
 python tools/check_style.py

@@ -15,7 +15,14 @@ afm = importlib.util.module_from_spec(spec)
 sys.modules["afm_pilot"] = afm
 spec.loader.exec_module(afm)
 
+try:
+    import cryptography  # noqa: F401
+    HAVE_CRYPTO = True
+except ModuleNotFoundError:
+    HAVE_CRYPTO = False
 
+
+@unittest.skipUnless(HAVE_CRYPTO, "нужна библиотека cryptography")
 class PilotTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
