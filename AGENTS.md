@@ -94,7 +94,7 @@ cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --
 
 Деплой на VPS: `tools\vps\vps.py put <бинарь> /root/afm-indexer.new`, затем установка в `/opt/afm/bin/afm-indexer` и `systemctl restart afm-indexer`; юнит и данные - в резервной копии `/root/afm-backup-<метка>` (ADR-0013). Перезапуск зеркала: `systemctl restart afm-indexer-mirror`.
 
-Провайдеры CID: `curl -fsS https://afmn.tech/providers/<manifest-cid>` (кэш 60 с, при недоступности DHT 503).
+Провайдеры CID: `curl -fsS https://afmn.tech/providers/<manifest-cid>` (кэш 60 с, при недоступности DHT 503). Проверка: `pwsh -NoProfile -File tests/smoke-providers.ps1`.
 
 Проверка федерации: `pwsh -NoProfile -File tests/smoke-federation.ps1` (два снимка, разные ключи, 2 источника и 3 записи).
 

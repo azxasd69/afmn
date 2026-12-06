@@ -57,6 +57,14 @@ pwsh -NoProfile -File tests/smoke-federation.ps1
 
 Скачивает снимки основного узла и зеркала, проверяет, что ключи разные, и запускает `afm merge`. Ожидаемый итог: `2 в порядке`, `записей 3`. Нужны собранные `afm.exe` и доступ к afmn.tech.
 
+## Тест провайдеров
+
+```powershell
+pwsh -NoProfile -File tests/smoke-providers.ps1
+```
+
+Проверяет `https://afmn.tech/providers/<cid>`: код 200, минимум один адрес, среди них `91.188.222.193:443`; некорректный CID даёт 400. Нужен доступ к afmn.tech.
+
 ## DHT вручную
 
 ```powershell
