@@ -72,6 +72,18 @@ curl "https://afmn.tech/v0.1/search?kind=document&tag=adr&license=CC-BY-4.0"
 
 ## 7. Скачать из сети и проверить
 
+Проще одной командой: она скачивает манифест и блоб кусками по `Range`, сверяет размер, CID, `chunk_root` и подпись, затем кладёт артефакт в локальный узел.
+
+```bash
+python tools/net/pull.py <manifest-cid>
+python tools/net/pull.py <manifest-cid> --home ~/.afm --out spec.md
+python tools/net/pull.py --check spec.md <manifest-cid>
+```
+
+`--check` проверяет уже скачанный файл и ничего не пишет. Код 1 означает расхождение.
+
+Вручную то же самое:
+
 ```bash
 curl -o spec.md https://afmn.tech/blob/<artifact-cid>
 curl -o manifest.json https://afmn.tech/v0.1/manifest/<manifest-cid>

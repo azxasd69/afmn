@@ -55,7 +55,7 @@
     {
       "name": "afm-quickstart",
       "path": "docs/quickstart.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Быстрый старт: собрать CLI, создать узел, опубликовать артефакт, проверить и найти его в сети.",
@@ -101,7 +101,7 @@
     {
       "name": "afm-plan-detailed",
       "path": "docs/plan-detailed.md",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
@@ -113,7 +113,7 @@
     {
       "name": "afm-pilot-plan",
       "path": "docs/plan-network-pilot.md",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
@@ -392,6 +392,19 @@
         "node",
         "python",
         "tunnel"
+      ]
+    },
+    {
+      "name": "afm-pull-tool",
+      "path": "tools/net/pull.py",
+      "kind": "code",
+      "license": "Apache-2.0",
+      "media_type": "text/x-python",
+      "description": "Скачивание артефакта из узла с проверкой размера, CID, chunk_root и подписи; проверка готового файла.",
+      "tags": [
+        "client",
+        "python",
+        "download"
       ]
     }
   ]

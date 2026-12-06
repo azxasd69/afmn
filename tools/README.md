@@ -35,6 +35,19 @@ C:\Python314\python.exe D:\AFM\tools\publish\publish_corpus.py --only afm-spec -
 
 Токен берётся из `D:\dev\keys\afm-indexer.token`, адрес по умолчанию `https://afmn.tech`. Инструмент идемпотентен: те же байты дают тот же CID.
 
+## net/pull.py
+
+Скачивание артефакта из узла с проверкой: манифест, блоб кусками по `Range`, размер, CID байтов, `chunk_root`, подпись через `afm verify`. Кладёт файлы в локальный узел (`--home`), умеет проверять готовый файл (`--check`) и отдавать сводку в JSON (`--json`).
+
+```powershell
+C:\Python314\python.exe D:\AFM\tools\net\pull.py <manifest-cid>
+C:\Python314\python.exe D:\AFM\tools\net\pull.py --check spec.md <manifest-cid>
+```
+
+## net/check_dns.py
+
+Проверка DNS домена через DNS-over-HTTPS: A, MX, SPF, DKIM, DMARC, CAA; DS и DNSKEY с флагом `--dnssec`. Код 0 при полном соответствии.
+
 ## publish/check_corpus.py
 
 Сверяет каталог узла с корпусом: для каждой записи считает CID файла и сравнивает с тем, что отдаёт `/v0.1/search` по имени (артефакт, версия, лицензия). Код 1 при любом расхождении.
