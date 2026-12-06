@@ -1,6 +1,6 @@
 # AFMN - Agent File Mesh Network
 
-**Статус проекта:** концепция и рабочая спецификация v0.1; Stage 1: Rust-ядро и CLI собраны (`src/`).  
+**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), второе зеркало https://afmn.tech/mirror/; 39 тестов Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
 **Статус документа:** завершённый архитектурный документ, не черновик.  
 **Версия документа:** 1.0.
 
@@ -1134,7 +1134,7 @@ D:\AFM
 │   ├── 02-architecture.md
 │   ├── plan-detailed.md
 │   ├── plan-network-pilot.md
-│   ├── decisions            ADR-0001 - ADR-0011
+│   ├── decisions            ADR-0001 - ADR-0005, ADR-0010 - ADR-0014
 │   └── research
 ├── spec
 │   ├── afmn-v0.1.md
@@ -1287,6 +1287,9 @@ Definition of Done:
 - [ADR-0005: эталонная реализация на Rust](docs/decisions/ADR-0005-rust-core.md)
 - [ADR-0010: пилотный узел на Python](docs/decisions/ADR-0010-pilot-python.md)
 - [ADR-0011: переименование AFM в AFMN и домен afmn.tech](docs/decisions/ADR-0011-rename-afmn.md)
+- [ADR-0012: индексер и подписанные снимки](docs/decisions/ADR-0012-indexer-snapshots.md)
+- [ADR-0013: пилотный узел переведён на Rust](docs/decisions/ADR-0013-rust-pilot.md)
+- [ADR-0014: обнаружение через BitTorrent DHT](docs/decisions/ADR-0014-dht-discovery.md)
 
 ## 19. Как работать с этим документом
 

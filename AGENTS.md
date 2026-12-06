@@ -92,7 +92,11 @@ cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --
 
 Обнаружение через публичный DHT (нужен выход в интернет): `afm dht-ping`, `afm dht-get <manifest-cid>`, `afm dht-announce <manifest-cid> --port 443`. Найденные адреса - подсказки, манифест всё равно проверяется по подписи и CID.
 
-Деплой на VPS: `tools\vps\vps.py put <бинарь> /root/afm-indexer.new`, затем установка в `/opt/afm/bin/afm-indexer` и `systemctl restart afm-indexer`; юнит и данные - в резервной копии `/root/afm-backup-<метка>` (ADR-0013). Проверка после деплоя: `GET https://afmn.tech/healthz`, `GET /afm/snapshot` и `afm check-snapshot`, `Range` на блобе, `PUT` без токена 403.
+Деплой на VPS: `tools\vps\vps.py put <бинарь> /root/afm-indexer.new`, затем установка в `/opt/afm/bin/afm-indexer` и `systemctl restart afm-indexer`; юнит и данные - в резервной копии `/root/afm-backup-<метка>` (ADR-0013). Перезапуск зеркала: `systemctl restart afm-indexer-mirror`.
+
+Проверка федерации: `pwsh -NoProfile -File tests/smoke-federation.ps1` (два снимка, разные ключи, 2 источника и 3 записи).
+
+Проверка после деплоя: `curl -fsS https://afmn.tech/healthz`; `curl -fsS https://afmn.tech/snapshot -o snap.json` и `afm check-snapshot snap.json`; `Range` на `https://afmn.tech/blob/<cid>`; `curl -s -o /dev/null -w '%{http_code}' -X PUT https://afmn.tech/v0.1/manifests/<cid>` (ожидается 403); `curl -fsS https://afmn.tech/mirror/` (ожидается 200).
 
 ## Безопасность
 

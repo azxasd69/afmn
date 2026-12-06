@@ -28,7 +28,9 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Rust-тесты (Stage 1-2)
 
-```bash
+```powershell
+$env:RUSTUP_TOOLCHAIN='1.99.1-x86_64-pc-windows-msvc'
+$env:CARGO_TARGET_DIR='D:\dev\cache\afm-target'
 cd src
 cargo test
 ```
@@ -38,6 +40,7 @@ cargo test
 ## Тесты пилота
 
 `tests/test_pilot.py` проверяет пилотный узел на Python: подпись эталонного манифеста, CID и корень демо-байтов, публикацию и выдачу по Range, отказ при подмене. Запускается тем же `unittest discover`.
+
 ## Smoke-тест индексеров
 
 ```powershell
@@ -45,6 +48,14 @@ pwsh -NoProfile -File tests/smoke-indexer.ps1
 ```
 
 Поднимает два индексера на портах 18181 и 18182, публикует артефакт, проверяет отказ `announce` без токена, поиск и снимок, затем сливает два снимка и один заведомо недоступный адрес. Ожидаемый итог: `2 источника, 1 отказ`. Нужны собранные `afm.exe` и `afm-indexer.exe`.
+
+## Тест федерации
+
+```powershell
+pwsh -NoProfile -File tests/smoke-federation.ps1
+```
+
+Скачивает снимки основного узла и зеркала, проверяет, что ключи разные, и запускает `afm merge`. Ожидаемый итог: `2 в порядке`, `записей 3`. Нужны собранные `afm.exe` и доступ к afmn.tech.
 
 ## DHT вручную
 

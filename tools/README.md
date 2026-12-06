@@ -18,7 +18,7 @@ OK: manifest matches schema
 
 ## pilot/afm.py
 
-Пилотный узел на Python: `init`, `publish`, `verify`, `serve`, `search`, `reindex`. Описан в `tools/pilot/README.md`; на VPS работает как служба `afm-indexer`. Это временный мост, эталонная реализация - Rust в `src/`.
+Пилотный узел на Python: `init`, `publish`, `verify`, `serve`, `search`, `reindex`. Описан в `tools/pilot/README.md`. На VPS не работает: службу `afm-indexer` обслуживает Rust-бинарь (ADR-0013). Пилот оставлен эталоном для сверки CID и подписи (`tests/test_pilot.py`).
 
 ## pilot/make-well-known.py
 
