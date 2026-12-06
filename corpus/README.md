@@ -13,6 +13,9 @@
 | Планы | `afm-plan-detailed`, `afm-pilot-plan` | CC-BY-4.0 |
 | Векторы | `afm-vector-cid`, `afm-vector-jcs`, `afm-vector-ed25519`, `afm-vector-merkle` | CC0-1.0 |
 | Решения | `afm-adr-0001` ... `afm-adr-0015` | CC-BY-4.0 |
+| Для агентов | `afm-skill-client`, `afm-prompt-artifact-review` | CC-BY-4.0 |
+| Инструменты | `afm-validator`, `afm-monitor-check`, `afm-publish-tool`, `afm-corpus-check`, `afm-node-supervisor` | Apache-2.0 |
+| Примеры | `afm-manifest-example` | CC0-1.0 |
 
 Запись корпуса - `corpus/corpus.json`. Одна запись: имя, путь к файлу, версия, тип, лицензия SPDX, MIME, описание и теги.
 
