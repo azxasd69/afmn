@@ -57,3 +57,6 @@ Thumbs.db
 /node2/
 /.node2/
 /.publish/
+
+# Резервные копии баз и профилей
+backup/
