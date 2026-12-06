@@ -85,7 +85,7 @@
         "pilot",
         "status"
       ],
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "name": "afm-node-deployment",
@@ -101,7 +101,7 @@
     {
       "name": "afm-plan-detailed",
       "path": "docs/plan-detailed.md",
-      "version": "0.1.4",
+      "version": "0.1.6",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
@@ -113,7 +113,7 @@
     {
       "name": "afm-pilot-plan",
       "path": "docs/plan-network-pilot.md",
-      "version": "0.1.4",
+      "version": "0.1.6",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
@@ -430,7 +430,8 @@
       "tags": [
         "process",
         "guide"
-      ]
+      ],
+      "version": "0.1.1"
     },
     {
       "name": "afm-security-policy",
@@ -454,6 +455,18 @@
       "tags": [
         "release",
         "checklist"
+      ]
+    },
+    {
+      "name": "afm-trademark-check",
+      "path": "docs/research/trademark.md",
+      "kind": "document",
+      "license": "CC-BY-4.0",
+      "media_type": "text/markdown",
+      "description": "Первичная проверка имени AFMN на товарные знаки: USPTO, EUIPO, Роспатент, что сделать перед запуском.",
+      "tags": [
+        "trademark",
+        "research"
       ]
     }
   ]

@@ -52,7 +52,7 @@
 
 ## Git
 
-- Репозиторий: `D:\AFM`, ветка `main`, идентичность `AutoClaw <autoclaw@localhost>`.
+- Репозиторий: `D:\AFM`, ветка `main`, идентичность `AutoClaw <autoclaw@localhost>`; remote `origin` - `https://github.com/azxasd69/afmn`, публикация через fine-grained токен из `D:\dev\keys\gh_site-restorer.token` (в конфиг git не пишется).
 - В агентской оболочке переменные `GIT_AUTHOR_*` и `GIT_COMMITTER_*` заданы как `zwork` и перекрывают `git config`. Перед коммитом задавать их явно, после коммита проверять `git log -1 --format='%an <%ae>'`.
 - Текстовые файлы хранятся с LF, правила в `.gitattributes`.
 - Секреты, ключи и локальные настройки в репозиторий не попадают, список в `.gitignore`.
