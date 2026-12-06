@@ -45,6 +45,7 @@ def clean_txt(value: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Проверка DNS afmn.tech")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--dnssec", action="store_true", help="проверять DS и DNSKEY")
     args = parser.parse_args()
 
     checks: list[dict] = []
@@ -72,8 +73,9 @@ def main() -> int:
           lambda v: any(item.startswith(DMARC_PREFIX) for item in v), "DMARC v=DMARC1")
     check("CAA", DOMAIN, "CAA", lambda v: any("letsencrypt.org" in item for item in v),
           "CAA issue letsencrypt.org")
-    check("DS", DOMAIN, "DS", lambda v: bool(v), "DS-запись для DNSSEC")
-    check("DNSKEY", DOMAIN, "DNSKEY", lambda v: bool(v), "DNSKEY зоны")
+    if args.dnssec:
+        check("DS", DOMAIN, "DS", lambda v: bool(v), "DS-запись для DNSSEC")
+        check("DNSKEY", DOMAIN, "DNSKEY", lambda v: bool(v), "DNSKEY зоны")
 
     if args.json:
         print(json.dumps({"domain": DOMAIN, "checks": checks}, ensure_ascii=False, indent=2))

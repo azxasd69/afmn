@@ -18,7 +18,7 @@
 
 ## 2. Защита DNS
 
-Проверено 06.12.2026: reg.ru не поддерживает DNSSEC для `.tech` (только `.ru`, `.su`, `.рф`, `.com`, `.net`, `.name` и только с Premium DNS). CAA внесён. Варианты включения: Cloudflare DNS с DS через поддержку reg.ru или перенос регистратора; описаны в `docs/dns-afmn-records.md`.
+Проверено 06.12.2026: reg.ru не поддерживает DNSSEC для `.tech` (только `.ru`, `.su`, `.рф`, `.com`, `.net`, `.name` и только с Premium DNS). CAA внесён. Решение владельца 06.12.2026: оставить зону без DNSSEC, риск зафиксирован в `docs/dns-afmn-records.md`. Варианты на будущее: Cloudflare DNS с DS через поддержку reg.ru или перенос регистратора.
 
 1. DNSSEC: включить подпись зоны у reg.ru, добавить DS-запись в родительскую зону `.tech`, проверить `dig +dnssec` и валидацию на публичных резолверах.
 2. CAA: `0 issue "letsencrypt.org"`, при необходимости `0 issuewild "letsencrypt.org"`.
