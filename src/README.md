@@ -86,6 +86,7 @@ GET  /healthz                  проверка живости, JSON
 GET  /spec                     спецификация
 GET  /snapshot                 подписанный снимок индекса, JSON
 GET  /search?kind=&tag=&author=&license=&text=&limit=   поиск, JSON
+GET  /providers/<cid>          адреса провайдеров из BitTorrent DHT, кэш 60 с
 GET  /v0.1/search              то же компактным списком, JSON
 GET  /manifest/<cid>           сохранённый манифест, JSON
 GET  /v0.1/manifest/<cid>      то же, JSON
@@ -96,7 +97,7 @@ PUT  /v0.1/blobs/<cid>         запись блоба, нужен X-AFM-Token
 POST /announce                 объявление манифеста, нужен X-AFM-Token
 ```
 
-Токен задаётся флагом `--token` или переменной `AFM_TOKEN`; без него запись запрещена (403), чтение открыто. Срок снимка - `--ttl`, по умолчанию 900 секунд. Демонстрационная проверка: `afm-indexer --self-test`.
+Маршрут `/providers/<cid>` опрашивает публичный DHT (таймаут 800 мс, до 16 узлов), кэширует список на 60 секунд и отдаёт `{cid, count, peers, cached}`; при недоступности DHT отвечает 503. Токен задаётся флагом `--token` или переменной `AFM_TOKEN`; без него запись запрещена (403), чтение открыто. Срок снимка - `--ttl`, по умолчанию 900 секунд. Демонстрационная проверка: `afm-indexer --self-test`.
 
 `--dht-announce-port PORT` включает фоновое объявление всех CID в BitTorrent DHT при старте и каждые `--dht-interval` секунд (по умолчанию 1800). На afmn.tech порт 443. Зеркало поднимается вторым экземпляром: `afm-indexer --addr 127.0.0.1:8082 --home /var/lib/afm-mirror --prefix /mirror --site "AFMN mirror"`; служба `afm-indexer-mirror`, свой ключ и DID (значение - в `config.json` узла), снимки подписаны этим ключом. Запись на зеркале отключена: токен не задан, PUT отвечает 403. Адрес зеркала - `https://afmn.tech/mirror/`.
 

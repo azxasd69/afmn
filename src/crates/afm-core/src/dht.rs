@@ -50,6 +50,7 @@ pub struct Client {
     id: [u8; 20],
     nodes: Vec<Node>,
     timeout: Duration,
+    max_queries: usize,
     counter: u64,
 }
 
@@ -65,8 +66,15 @@ impl Client {
             id: random_id(),
             nodes: Vec::new(),
             timeout: Duration::from_millis(1200),
+            max_queries: 40,
             counter: 0,
         })
+    }
+
+    /// Ограничения на один поиск: таймаут запроса и число опрошенных узлов.
+    pub fn set_limits(&mut self, timeout_ms: u64, max_queries: usize) {
+        self.timeout = Duration::from_millis(timeout_ms.max(200));
+        self.max_queries = max_queries.clamp(1, 40);
     }
 
     pub fn id_hex(&self) -> String {
@@ -144,7 +152,7 @@ impl Client {
         let mut queried: Vec<SocketAddr> = Vec::new();
         let mut peers = Vec::new();
         let mut tokens: Vec<(SocketAddr, Vec<u8>)> = Vec::new();
-        for _ in 0..40 {
+        for _ in 0..self.max_queries {
             shortlist
                 .sort_by_key(|node| std::cmp::Reverse(leading_equal_bits(info_hash, &node.id)));
             let next = shortlist

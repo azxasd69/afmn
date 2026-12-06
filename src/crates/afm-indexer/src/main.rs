@@ -1,9 +1,9 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use afm_core::cid;
 use afm_core::dht;
@@ -24,6 +24,7 @@ struct State {
     prefix: String,
     spec: Option<PathBuf>,
     site: String,
+    peers: HashMap<String, (Instant, Vec<String>)>,
 }
 
 type Shared = Arc<Mutex<State>>;
@@ -123,6 +124,7 @@ fn run() -> Result<(), String> {
         prefix,
         spec,
         site,
+        peers: HashMap::new(),
     }));
 
     if announce_port > 0 {
@@ -173,7 +175,7 @@ fn usage() {
     println!("              [--dht-announce-port PORT] [--dht-interval SECONDS]");
     println!("  публичные маршруты: GET /, /healthz, /v0.1/search, /v0.1/manifest/<cid>,");
     println!("                      /artifact/<cid>, /blob/<cid> с Range, /spec");
-    println!("  индекс: GET /health, /snapshot, /search, POST /announce");
+    println!("  индекс: GET /health, /snapshot, /search, /providers/<cid>, POST /announce");
     println!("  запись: PUT /v0.1/manifests/<cid>, PUT /v0.1/blobs/<cid> с X-AFM-Token");
 }
 
@@ -321,6 +323,7 @@ fn route(
         },
         ("GET", "/search") => search_entries(&params, state),
         ("GET", "/v0.1/search") => search_json(&params, state),
+        ("GET", path) if path.starts_with("/providers/") => providers(path, state),
         ("GET", path) if path.starts_with("/manifest/") || path.starts_with("/v0.1/manifest/") => {
             manifest_file(path, state)
         }
@@ -433,6 +436,59 @@ fn query_from(params: &BTreeMap<String, String>) -> Query {
             .and_then(|value| value.parse().ok())
             .unwrap_or(50)
             .min(200),
+    }
+}
+
+/// Адреса провайдеров CID по данным публичного DHT. Кэш 60 секунд,
+/// чтобы браузер и проверки не заваливали узел запросами.
+fn providers(path: &str, state: &Shared) -> Response {
+    let cid = path.rsplit('/').next().unwrap_or("");
+    if !afm_core::cid::is_cid(cid) {
+        return Response::json("400 Bad Request", json!({"error": "bad_cid"}));
+    }
+    if let Ok(guard) = state.lock() {
+        if let Some((at, peers)) = guard.peers.get(cid) {
+            if at.elapsed() < Duration::from_secs(60) {
+                return Response::json(
+                    "200 OK",
+                    json!({"cid": cid, "count": peers.len(), "peers": peers, "cached": true}),
+                );
+            }
+        }
+    }
+    let mut client = match dht::Client::new() {
+        Ok(client) => client,
+        Err(error) => {
+            return Response::json(
+                "503 Service Unavailable",
+                json!({"error": error.to_string()}),
+            )
+        }
+    };
+    client.set_limits(800, 16);
+    if let Err(error) = client.bootstrap() {
+        return Response::json(
+            "503 Service Unavailable",
+            json!({"error": error.to_string()}),
+        );
+    }
+    match client.get_peers(cid) {
+        Ok(peers) => {
+            let list: Vec<String> = peers.iter().map(|peer| peer.to_string()).collect();
+            if let Ok(mut guard) = state.lock() {
+                guard
+                    .peers
+                    .insert(cid.to_string(), (Instant::now(), list.clone()));
+            }
+            Response::json(
+                "200 OK",
+                json!({"cid": cid, "count": list.len(), "peers": list, "cached": false}),
+            )
+        }
+        Err(error) => Response::json(
+            "503 Service Unavailable",
+            json!({"error": error.to_string()}),
+        ),
     }
 }
 
