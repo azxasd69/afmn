@@ -37,3 +37,29 @@ dig CAA afmn.tech +short
 ```
 
 Ожидаемо: один MX, один SPF, один DKIM, один DMARC, один CAA. После добавления отправить письмо на `security@afmn.tech` и проверить, что оно дошло на Gmail с подписью DKIM.
+## Блок для панели reg.ru
+
+Поля панели: тип, имя (без домена), значение. Для TXT значение вставлять без внешних кавычек; если панель просит кавычки, вставить как показано.
+
+| Тип | Имя | Значение |
+|---|---|---|
+| MX | `@` | `10 afmn.tech.` |
+| TXT | `@` | `v=spf1 a mx ip4:91.188.222.193 ~all` |
+| TXT | `mail._domainkey` | значение DKIM из таблицы выше (начинается с `v=DKIM1;h=sha256;k=rsa;p=`) |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:security@afmn.tech; adkim=s; aspf=s` |
+| CAA | `@` | `0 issue "letsencrypt.org"` |
+
+Проверка после сохранения (зона применяется около минуты):
+
+```powershell
+C:\Python314\python.exe D:\AFM\tools\net\check_dns.py
+```
+
+Код 0 означает, что все девять проверок прошли: A, MX, SPF, DKIM, DMARC, CAA, DS, DNSKEY.
+
+## DNSSEC в reg.ru
+
+1. Карточка домена, раздел DNSSEC: включить подпись зоны.
+2. reg.ru формирует DS и передаёт его в реестр `.tech`; отдельно вводить DS обычно не нужно, сверить с `dig DS afmn.tech`.
+3. Проверить: `dig +dnssec afmn.tech DNSKEY`, `dig DS afmn.tech`, затем `delv @8.8.8.8 afmn.tech`.
+4. Включать после MX, SPF и DKIM: ошибка в DS ломает весь домен, и почта перестанет приниматься.
