@@ -805,6 +805,7 @@ P4.4 Метрики и обратная связь.
 | Тест федерации | `tests/smoke-federation.ps1`: два снимка, разные ключи, `2 в порядке`, `3 записи` |
 | Провайдеры | `GET /providers/<cid>`: адреса из BitTorrent DHT, кэш 60 с |
 | Мониторинг | `afmn-monitor.timer` на VPS каждые 15 минут (health, снимки, well-known, TLS, DHT) и задача `AFMN monitor` на рабочей машине каждые 6 часов с письмом при сбое |
+| Второй узел | рабочая машина за NAT, обратный SSH-туннель, `afm-indexer` на 127.0.0.1:18082, адрес `https://afmn.tech/node2/`, свой DID |
 | Бинарь | `/opt/afm/bin/afm-indexer`, статическая сборка `x86_64-unknown-linux-musl`, 1,3 МБ |
 | Код | исходники в `src/crates/afm-indexer`, прежний Python-пилот `tools/pilot/afm.py` оставлен для сверки |
 | Данные | `/var/lib/afm`: `config.json`, `keys/author.ed25519`, `manifests/`, `blobs/` |

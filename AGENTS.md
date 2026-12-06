@@ -96,6 +96,8 @@ cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --
 
 Провайдеры CID: `curl -fsS https://afmn.tech/providers/<manifest-cid>` (кэш 60 с, при недоступности DHT 503). Проверка: `pwsh -NoProfile -File tests/smoke-providers.ps1`.
 
+Второй узел: `https://afmn.tech/node2/` (рабочая машина, туннель `tools/node2/run-node2.py`, лог `.node2/node2.log`). Почта домена: Postfix `virtual_alias`, DKIM селектор `mail`; DNS-записи - `docs/dns-afmn-records.md`.
+
 Мониторинг: `C:\Python314\python.exe D:\AFM\tools\monitor\check.py` (локально), `systemctl start afmn-monitor.service` и `/var/lib/afm-monitor/status.json` (VPS).
 
 Проверка федерации: `pwsh -NoProfile -File tests/smoke-federation.ps1` (два снимка, разные ключи, 2 источника и 3 записи).

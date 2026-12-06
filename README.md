@@ -1,6 +1,6 @@
 # AFMN - Agent File Mesh Network
 
-**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), второе зеркало https://afmn.tech/mirror/; 43 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
+**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), второе зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/; 43 теста Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
 **Статус документа:** завершённый архитектурный документ, не черновик.  
 **Версия документа:** 1.0.
 
@@ -248,6 +248,7 @@ MVP охватывает полный продуктовый контур, а н
 - [ADR-0012: индексер и подписанные снимки](docs/decisions/ADR-0012-indexer-snapshots.md)
 - [ADR-0013: пилотный узел переведён на Rust](docs/decisions/ADR-0013-rust-pilot.md)
 - [ADR-0014: обнаружение через BitTorrent DHT](docs/decisions/ADR-0014-dht-discovery.md)
+- [ADR-0015: политика зависимостей](docs/decisions/ADR-0015-dependencies.md)
 
 ## 2. Выбор стека технологий
 
@@ -1300,6 +1301,7 @@ Definition of Done:
 - [ADR-0012: индексер и подписанные снимки](docs/decisions/ADR-0012-indexer-snapshots.md)
 - [ADR-0013: пилотный узел переведён на Rust](docs/decisions/ADR-0013-rust-pilot.md)
 - [ADR-0014: обнаружение через BitTorrent DHT](docs/decisions/ADR-0014-dht-discovery.md)
+- [ADR-0015: политика зависимостей](docs/decisions/ADR-0015-dependencies.md)
 
 ## 19. Как работать с этим документом
 

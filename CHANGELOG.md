@@ -37,3 +37,7 @@
 - Добавлены conformance-векторы (`tests/vectors`: CID, JCS, Меркл, Ed25519, 13 случаев), проверка `cargo test --test conformance` и команда `afm conform`. Добавлен CI (GitHub Actions): fmt, clippy, тесты, conform, Python-тесты и валидация схемы.
 - Мониторинг узла: `afmn-monitor.timer` на VPS каждые 15 минут (health, зеркало, снимки, well-known, TLS, DHT) и задача Windows `AFMN monitor` каждые 6 часов с письмом при сбое. Проверка сбоя и dry-run письма пройдены.
 - Утверждены лицензии проекта: код Apache-2.0 (`LICENSE`), спецификация CC BY 4.0, примеры и векторы CC0 1.0 (`LICENSES/`), добавлен `NOTICE`. Правила и область действия описаны в README, раздел 15.
+- Почта afmn.tech на сервере: домен в Postfix virtual_alias, ящики security@ и hello@ пересылаются на Gmail, DKIM 2048 бит (селектор mail), OpenDKIM подписывает. DNS-записи подготовлены в `docs/dns-afmn-records.md`.
+- Второй узел на рабочей машине: `afm-indexer` на 18082, обратный SSH-туннель, адрес `https://afmn.tech/node2/`, свой DID; слияние снимков даёт 2 источника и 3 записи.
+- ADR-0015: политика зависимостей (точечные крейты, фиксация версий, cargo audit/deny, первые кандидаты secp256k1 и tungstenite).
+- Проверка имён: `afmn` свободен в npm, PyPI, crates.io, GitHub user/org.
