@@ -128,7 +128,20 @@ impl Client {
     }
 
     /// Объявляет себя провайдером CID. Возвращает число узлов, принявших запись.
+    /// При нулевом результате таблица узлов пересобирается и попытка повторяется:
+    /// после долгой работы часть узлов перестаёт отвечать, и токенов не остаётся.
     pub fn announce(&mut self, cid: &str, port: u16) -> Result<usize> {
+        let mut accepted = self.announce_once(cid, port)?;
+        if accepted == 0 {
+            self.nodes.clear();
+            if self.bootstrap().is_ok() {
+                accepted = self.announce_once(cid, port)?;
+            }
+        }
+        Ok(accepted)
+    }
+
+    fn announce_once(&mut self, cid: &str, port: u16) -> Result<usize> {
         self.ensure_nodes()?;
         let info_hash = infohash(cid);
         let lookup = self.lookup(&info_hash)?;

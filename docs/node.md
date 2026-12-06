@@ -59,7 +59,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X PUT https://afmn.tech/v0.1/manifests
 
 ## Мониторинг
 
-- VPS: `afmn-monitor.timer` каждые 15 минут, состояние в `/var/lib/afm-monitor/status.json`.
+- VPS: `afmn-monitor.timer` каждые 15 минут, состояние в `/var/lib/afm-monitor/status.json`; скрипт - `tools/monitor/afmn-monitor.py` (CID для проверки DHT берётся из свежего манифеста).
 - Рабочая машина: `C:\Python314\python.exe D:\AFM\tools\monitor\check.py`, задача `AFMN monitor` каждые 6 часов, письмо при сбое.
 - Что проверяется: health, снимок и подпись, `.well-known`, TLS, DHT, доступность зеркала и второго узла.
 

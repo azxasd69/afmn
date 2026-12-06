@@ -224,6 +224,11 @@ struct DhtPlan {
     interval: u64,
 }
 
+/// Полоса CID для одного воркера: каждый CID достаётся ровно одному.
+fn shard(cids: &[String], workers: usize, worker: usize) -> Vec<String> {
+    cids.iter().skip(worker).step_by(workers).cloned().collect()
+}
+
 /// Один проход объявлений: CIDs делятся между воркерами, свежие идут первыми.
 fn announce_pass(state: &Shared, plan: DhtPlan) {
     let cids: Vec<String> = match state.lock() {
@@ -257,7 +262,7 @@ fn announce_pass(state: &Shared, plan: DhtPlan) {
     let started = Instant::now();
     std::thread::scope(|scope| {
         for worker in 0..workers {
-            let slice: Vec<String> = cids.iter().skip(worker).step_by(workers).cloned().collect();
+            let slice = shard(&cids, workers, worker);
             let accepted = &accepted;
             let failed = &failed;
             scope.spawn(move || {
@@ -1151,6 +1156,19 @@ mod tests {
         assert_eq!(parse_range("bytes=-10", 100), Ok((90, 99)));
         assert!(parse_range("bytes=100-", 100).is_err());
         assert!(parse_range("bytes=9-1", 100).is_err());
+    }
+
+    #[test]
+    fn shards_cover_all_cids_once() {
+        let cids: Vec<String> = (0..10).map(|index| format!("cid{index}")).collect();
+        let mut seen: Vec<String> = Vec::new();
+        for worker in 0..3 {
+            for cid in shard(&cids, 3, worker) {
+                assert!(!seen.contains(&cid), "дубль {cid}");
+                seen.push(cid);
+            }
+        }
+        assert_eq!(seen.len(), 10);
     }
 
     #[test]

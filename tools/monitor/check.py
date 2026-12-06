@@ -17,7 +17,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE = "https://afmn.tech"
-SPEC_CID = "bagaaieracptcih3bkqcfignt2u2ryaxgoj2uy2vuxml4qymymtshwnxav2dq"
 STATE = Path(__file__).resolve().parents[2] / ".monitor" / "state.json"
 AFM = Path(r"D:\dev\cache\afm-target\debug\afm.exe")
 TIMEOUT = 20
@@ -71,9 +70,16 @@ def check(base: str, failures: list) -> None:
 
     if AFM.exists():
         try:
-            result = subprocess.run([str(AFM), "dht-get", SPEC_CID], capture_output=True, text=True, timeout=90)
-            if "91.188.222.193:443" not in result.stdout:
-                failures.append("DHT: узел не находится")
+            data = get_json(f"{base}/snapshot")
+            entries = data.get("entries") or []
+            if not entries:
+                failures.append("DHT: снимок пуст, нечего проверять")
+            else:
+                newest = max(entries, key=lambda item: item.get("created_at", ""))
+                cid = newest.get("manifest", "")
+                result = subprocess.run([str(AFM), "dht-get", cid], capture_output=True, text=True, timeout=90)
+                if "91.188.222.193:443" not in result.stdout:
+                    failures.append(f"DHT: узел не находится по CID {cid}")
         except Exception as error:  # noqa: BLE001
             failures.append(f"DHT: {error}")
 

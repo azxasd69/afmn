@@ -85,7 +85,7 @@
         "pilot",
         "status"
       ],
-      "version": "0.1.7"
+      "version": "0.1.9"
     },
     {
       "name": "afm-node-deployment",
@@ -97,12 +97,12 @@
         "node",
         "operations"
       ],
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "name": "afm-plan-detailed",
       "path": "docs/plan-detailed.md",
-      "version": "0.1.11",
+      "version": "0.1.13",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "Детальный план работ: подэтапы, задачи, проверки и ворота этапов.",
@@ -114,7 +114,7 @@
     {
       "name": "afm-pilot-plan",
       "path": "docs/plan-network-pilot.md",
-      "version": "0.1.9",
+      "version": "0.1.11",
       "license": "CC-BY-4.0",
       "media_type": "text/markdown",
       "description": "План пилотной сети: роли узлов, маршруты, этапы P0-P4, риски и решения.",
@@ -354,7 +354,8 @@
         "monitor",
         "python",
         "operations"
-      ]
+      ],
+      "version": "0.1.1"
     },
     {
       "name": "afm-publish-tool",
@@ -506,6 +507,20 @@
         "adr",
         "dht",
         "libp2p"
+      ]
+    },
+    {
+      "name": "afm-node-monitor",
+      "path": "tools/monitor/afmn-monitor.py",
+      "kind": "tool",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "media_type": "text/x-python",
+      "description": "Мониторинг узла AFMN на VPS: health, снимки, TLS, DHT; CID для проверки берётся из свежего манифеста.",
+      "tags": [
+        "tool",
+        "monitor",
+        "ops"
       ]
     }
   ]
