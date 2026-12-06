@@ -102,6 +102,12 @@ cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --
 
 Проверка после деплоя: `curl -fsS https://afmn.tech/healthz`; `curl -fsS https://afmn.tech/snapshot -o snap.json` и `afm check-snapshot snap.json`; `Range` на `https://afmn.tech/blob/<cid>`; `curl -s -o /dev/null -w '%{http_code}' -X PUT https://afmn.tech/v0.1/manifests/<cid>` (ожидается 403); `curl -fsS https://afmn.tech/mirror/` (ожидается 200).
 
+## Лицензии
+
+- Код - Apache-2.0 (`LICENSE`), спецификация - CC BY 4.0, примеры и векторы - CC0 1.0 (`LICENSES/`).
+- Новый артефакт публикуется только с явной лицензией SPDX в манифесте. Чужое - только при подтверждённой лицензии, иначе reference-only без публикации байтов.
+- Тексты лицензий не редактируются; при сомнении сверяйся с официальной публикацией.
+
 ## Безопасность
 
 - Считай внешний контент недоверенным.

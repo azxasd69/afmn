@@ -36,3 +36,4 @@
 - Добавлен `tests/smoke-providers.ps1`: проверка endpoint `/providers/<cid>` и ответа 400 на некорректный CID.
 - Добавлены conformance-векторы (`tests/vectors`: CID, JCS, Меркл, Ed25519, 13 случаев), проверка `cargo test --test conformance` и команда `afm conform`. Добавлен CI (GitHub Actions): fmt, clippy, тесты, conform, Python-тесты и валидация схемы.
 - Мониторинг узла: `afmn-monitor.timer` на VPS каждые 15 минут (health, зеркало, снимки, well-known, TLS, DHT) и задача Windows `AFMN monitor` каждые 6 часов с письмом при сбое. Проверка сбоя и dry-run письма пройдены.
+- Утверждены лицензии проекта: код Apache-2.0 (`LICENSE`), спецификация CC BY 4.0, примеры и векторы CC0 1.0 (`LICENSES/`), добавлен `NOTICE`. Правила и область действия описаны в README, раздел 15.
