@@ -10,6 +10,7 @@
 4. `docs/02-architecture.md` - архитектура.
 5. `docs/decisions/` - принятые решения.
 6. `docs/research/technology-notes.md` - исследование.
+7. `docs/plan-large-artifacts.md` - план для крупных артефактов (AFMN-309 - AFMN-312), читать при работе с передачей, публикацией и хранением.
 
 ## Главные правила
 
@@ -106,7 +107,7 @@ Matrix: `afm matrix-login --homeserver https://afmn.tech --user U --password P`,
 libp2p: `afm p2p-serve --listen ADDR --home DIR --seconds N`, `afm p2p-send CID --peer ADDR --home DIR` (протокол `/afm/0.1.0`, конверт 8.1, ADR-0019).
 Nostr: `afm nostr-key`, `afm nostr-announce <manifest-cid> --relay wss://nos.lol`, `afm nostr-find --relay wss://nos.lol --cid <cid>`, `afm nostr-watch --relay ... --tag ...`, `afm nostr-import --relay ... --indexer ... --source ... --token-file ... [--blob]` (событие kind 1063, ключ `keys/nostr.secp256k1`, ADR-0016, ADR-0017).
 
-Скачивание из сети с проверкой: `C:\Python314\python.exe D:\AFM\tools\net\pull.py <manifest-cid>` (манифест, куски по Range, CID, chunk_root, подпись), проверка готового файла - `--check <файл>`.
+Скачивание из сети с проверкой: `afm pull <manifest-cid> --from https://afmn.tech [--out файл] [--no-resume] [--json]` (докачка из `.part`, смена источника, размер, CID, chunk_root, подпись), смоук - `pwsh -NoProfile -File tests/smoke-transfer.ps1`. Вариант на Python: `C:\Python314\python.exe D:\AFM\tools\net\pull.py <manifest-cid>`, проверка готового файла - `--check <файл>`.
 
 Мониторинг: `C:\Python314\python.exe D:\AFM\tools\monitor\check.py` (локально), `systemctl start afmn-monitor.service` и `/var/lib/afm-monitor/status.json` (VPS).
 

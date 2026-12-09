@@ -5,6 +5,7 @@
 ## Что работает
 
 - Локальное ядро: `afm init`, `publish`, `verify`, `cat`, `fetch`, `list`, `search`. CID считается по всем байтам, подпись Ed25519, каноническая сериализация JCS, дерево Меркла по кускам 262144 байта.
+- Передача по HTTP Range: `afm pull` качает манифест и блоб кусками, продолжает с `.part`, меняет источник при сбое, проверяет размер, CID и `chunk_root` и кладёт артефакт в узел.
 - Публичный узел `https://afmn.tech/`: каталог, карточка артефакта, поиск, манифесты, блобы с `Range`, подписанный снимок индекса, `/spec`, `/.well-known/afm.json`.
 - Второе зеркало `https://afmn.tech/mirror/` со своим ключом и своими данными.
 - Второй узел `https://afmn.tech/node2/` на рабочей машине: свой DID, тот же корпус, выход через обратный SSH-туннель.
@@ -22,10 +23,10 @@
 
 ## Чем проверено
 
-- 57 тестов Rust: 41 unit ядра (включая конверт сообщений), 4 unit CLI, 8 интеграционных (4 conformance и 4 эталонных), 4 у индексера. Ручные смоуки: Nostr, IPFS DHT, libp2p, эквивалентность привязок. `clippy -D warnings` и `fmt --check` чистые.
+- 61 тест Rust: 41 unit ядра (включая конверт сообщений), 8 unit CLI (включая передачу), 8 интеграционных (4 conformance и 4 эталонных), 4 у индексера. Ручные смоуки: Nostr, IPFS DHT, libp2p, эквивалентность привязок, передача по Range. `clippy -D warnings` и `fmt --check` чистые.
 - 7 тестов Python: схема, манифест, подпись, Меркл, пилотный узел.
 - `afm conform` на 13 векторах: CID, JCS, Ed25519, Меркл.
-- Смоук-тесты: `tests/smoke-indexer.ps1`, `smoke-federation.ps1`, `smoke-providers.ps1`.
+- Смоук-тесты: `tests/smoke-indexer.ps1`, `smoke-federation.ps1`, `smoke-providers.ps1`, `smoke-transfer.ps1`.
 - Внешние проверки: `healthz` 200, `/spec` 200, карточка 200, блоб 200, `Range` 206, `PUT` без токена 403, снимок проверяется ключом узла, `/.well-known/afm.json` содержит только `https://afmn.tech`.
 
 ## Чего ещё нет
@@ -33,7 +34,8 @@
 - Matrix: homeserver tuwunel 2.1.0 на VPS (`127.0.0.1:8008`, `server_name afmn.local`), наружу только `https://afmn.tech/_matrix/`, федерация выключена; объявление, поиск и импорт проверены в комнате `#afmn:afmn.local`.
 - Эквивалентность привязок: HTTP, libp2p и Matrix дают один CID и проверенную подпись (`tests/smoke-equivalence.ps1`); Nostr проверен отдельно.
 - Нагрузочный тест лимитов libp2p (число соединений, буферы) не проводился.
-- Отдельного слоя передачи: BitTorrent и HTTP Range есть на уровне узла, но очередь кусков и мультиисточник не сделаны.
+- Передача: HTTP Range с докачкой, повтором и сменой источника сделана в `afm pull`; BitTorrent, Bitswap и параллельный мультиисточник не сделаны.
+- Крупные артефакты: узел принимает блоб до 64 МиБ, публикация, отдача и скачивание держат файл в памяти; план снятия ограничения - `docs/plan-large-artifacts.md` (AFMN-309 - AFMN-312).
 - Tor, I2P, offline-пакет и локальный mesh.
 - SDK на Python и TypeScript, MCP-сервер, веб-интерфейс как отдельный клиент, мобильные клиенты.
 - Политики модерации, жалоб и deny-list.
@@ -50,6 +52,6 @@
 
 1. Открыть `https://afmn.tech/` и найти артефакт поиском.
 2. Взять манифест: `curl https://afmn.tech/v0.1/manifest/<cid>`.
-3. Скачать блоб и сверить CID: `curl -o file https://afmn.tech/blob/<artifact-cid>`, затем `afm verify file`.
+3. Скачать и проверить одной командой: `afm pull <manifest-cid> --from https://afmn.tech --out file --home ~/.afm`.
 4. Сравнить каталог и зеркало: `afm merge https://afmn.tech/snapshot https://afmn.tech/mirror/snapshot`.
 5. Проверить второго узла: `curl https://afmn.tech/node2/health`.

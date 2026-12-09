@@ -4,7 +4,7 @@
 
 Репозиторий: https://github.com/azxasd69/afmn. Каталог: https://afmn.tech/.
 
-**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/, каталог из 45 артефактов с лицензиями SPDX, объявления в Nostr (kind 1063, подпись secp256k1) и их импорт в индексер (ADR-0016, ADR-0017), IPFS DHT на libp2p (ADR-0018), обмен по libp2p (ADR-0019), привязка Matrix с homeserver tuwunel на VPS и эквивалентность привязок (ADR-0020); 57 тестов Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
+**Статус проекта:** Stage 0 и Stage 1 закрыты; Stage 2 в работе: индексер `afm-indexer` с подписанными снимками (раздел 7.4, ADR-0012) и BitTorrent DHT (раздел 7.5, ADR-0014), зеркало https://afmn.tech/mirror/, второй узел на рабочей машине https://afmn.tech/node2/, каталог из 45 артефактов с лицензиями SPDX, объявления в Nostr (kind 1063, подпись secp256k1) и их импорт в индексер (ADR-0016, ADR-0017), IPFS DHT на libp2p (ADR-0018), обмен по libp2p (ADR-0019), привязка Matrix с homeserver tuwunel на VPS и эквивалентность привязок (ADR-0020), передача по HTTP Range с докачкой, повтором и сменой источника (`afm pull`); 61 тест Rust и 7 тестов Python; рабочий узел https://afmn.tech/.  
 **Статус документа:** завершённый архитектурный документ, не черновик.  
 **Версия документа:** 1.0.
 
@@ -703,7 +703,7 @@ MVP охватывает полный продуктовый контур, а н
 - QUIC и WebRTC, опционально;
 - Tor onion и I2P streaming, опционально.
 
-Куски по 256 КиБ проверяются отдельно по `chunk_root`, после сборки проверяется полный CID артефакта (`bafk...`). Клиент может качать разные куски с разных провайдеров. При работе с BitTorrent торрент выступает только источником байтов, а проверка выполняется по `chunk_root` и `artifact` CID. Хеш проверяется после любого транспорта, включая опциональные.
+Куски по 256 КиБ проверяются отдельно по `chunk_root`, после сборки проверяется полный CID артефакта (`bafk...`). Клиент может качать разные куски с разных провайдеров. При работе с BitTorrent торрент выступает только источником байтов, а проверка выполняется по `chunk_root` и `artifact` CID. Хеш проверяется после любого транспорта, включая опциональные. Текущая реализация держит файл в памяти и принимает на узел до 64 МиБ; ограничение и план его снятия - `docs/plan-large-artifacts.md` (AFMN-309 - AFMN-312).
 
 ### 3.11 Хранение
 
@@ -1019,6 +1019,7 @@ afm publish ./notes.md --kind document --name notes --version 0.1.0 --license CC
 afm cid notes.md
 afm verify --cid <manifest-cid>
 afm cat <artifact-cid> --out copy.md
+afm pull <manifest-cid> --from https://afmn.tech --out copy.bin
 afm list
 afm search spec --kind document --tag adr
 afm provider <cid> --transport https://afmn.tech
@@ -1042,7 +1043,7 @@ afm matrix-import
 afm nostr-import --relay wss://nos.lol --indexer https://afmn.tech --source https://afmn.tech --token-file <файл> --blob
 ```
 
-Команды `resolve`, `pin` и `subscribe`, а также схема `afm://` описаны в спецификации, но в CLI ещё не реализованы: это Stage 2-3. Текущий список команд всегда доступен через `afm --help`.
+Команды `pin` и `subscribe`, а также схема `afm://` описаны в спецификации, но в CLI ещё не реализованы: это Stage 3-5. `afm pull` качает блоб кусками по `Range`, продолжает с готового `.part`, при сбое переходит на следующий `--from` и после сборки проверяет размер, CID и `chunk_root`; при расхождении повторяет загрузку с нуля. Текущий список команд всегда доступен через `afm --help`.
 
 ### 8.2 SDK
 
@@ -1173,6 +1174,7 @@ D:\AFM
 │   ├── plan-detailed.md
 │   ├── plan-network-pilot.md
 │   ├── plan-p1-remaining.md
+│   ├── plan-large-artifacts.md
 │   ├── quickstart.md
 │   ├── checklist-publishing.md
 │   ├── pilot-status.md
@@ -1181,7 +1183,7 @@ D:\AFM
 │   ├── release-checklist.md
 │   ├── skill              навык работы с AFMN для агента
 │   ├── prompts            промпт ревью артефакта
-│   ├── decisions            ADR-0001 - ADR-0005, ADR-0010 - ADR-0015
+│   ├── decisions            ADR-0001 - ADR-0005, ADR-0010 - ADR-0021
 │   └── research
 ├── spec
 │   ├── afmn-v0.1.md

@@ -4,6 +4,7 @@ mod matrix_cmd;
 mod nostr_cmd;
 mod p2p;
 mod push_cmd;
+mod transfer;
 
 use std::io::Write;
 use std::net::ToSocketAddrs;
@@ -43,6 +44,7 @@ fn run() -> Result<()> {
         "cid" => cmd_cid(rest),
         "cat" => cmd_cat(rest),
         "fetch" => cmd_cat(rest),
+        "pull" => transfer::cmd_pull(rest),
         "list" => cmd_list(rest),
         "search" => cmd_search(rest),
         "provider" => cmd_provider(rest),
@@ -90,6 +92,7 @@ fn usage() {
     println!("  afm cid FILE [--json]");
     println!("  afm cat CID [--out FILE] [--home DIR]");
     println!("  afm fetch CID [--out FILE] [--home DIR]");
+    println!("  afm pull CID [--from URL] [--out FILE] [--no-resume] [--json] [--home DIR]");
     println!("  afm list [--home DIR]");
     println!("  afm search [TEXT] [--kind T] [--tag T] [--author DID] [--license L] [--limit N] [--home DIR]");
     println!("  afm provider CID --transport URL [--transport URL] [--ttl SECONDS] [--home DIR]");

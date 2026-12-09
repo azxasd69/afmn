@@ -75,6 +75,15 @@ curl "https://afmn.tech/v0.1/search?kind=document&tag=adr&license=CC-BY-4.0"
 Проще одной командой: она скачивает манифест и блоб кусками по `Range`, сверяет размер, CID, `chunk_root` и подпись, затем кладёт артефакт в локальный узел.
 
 ```bash
+afm pull <manifest-cid> --from https://afmn.tech --home ~/.afm --out spec.md
+afm pull <manifest-cid> --from https://afmn.tech --from https://afmn.tech/mirror --json
+```
+
+`afm pull` продолжает загрузку с готового `spec.md.part`, переходит на следующий `--from` при сбое и при расхождении проверки повторяет всё с нуля. `--no-resume` удаляет префикс перед стартом.
+
+Альтернатива на Python:
+
+```bash
 python tools/net/pull.py <manifest-cid>
 python tools/net/pull.py <manifest-cid> --home ~/.afm --out spec.md
 python tools/net/pull.py --check spec.md <manifest-cid>
