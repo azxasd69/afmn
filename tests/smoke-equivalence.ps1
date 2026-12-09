@@ -5,7 +5,8 @@
 #   1. HTTP: PUT в локальный индексер, затем GET и сверка CID.
 #   2. libp2p: ANNOUNCE в узел A, манифест сохранён, CID совпадает.
 #   3. Matrix: объявление в комнате, импорт на узле A, CID совпадает.
-# Nostr в тест не входит: публичные релеи нестабильны, проверка отдельная.
+#   4. Nostr: объявление в публичном релее, импорт в пустой индексер, CID совпадает.
+#      Раздел можно пропустить флагом -SkipNostr, если нет сети до релея.
 #
 # Запуск: pwsh -NoProfile -File tests/smoke-equivalence.ps1
 
@@ -14,6 +15,10 @@ param(
     [int]$P2pPort = 19211,
     [string]$MatrixHomeserver = "https://afmn.tech",
     [string]$MatrixRoom = "",
+    [string]$NostrRelay = "wss://nos.lol",
+    [int]$SourcePort = 19212,
+    [int]$ImportPort = 19213,
+    [switch]$SkipNostr,
     [switch]$Keep
 )
 
@@ -117,9 +122,41 @@ try {
     if ($mxCid -ne $cid) { Fail "Matrix: $mxCid вместо $cid" }
     Write-Host "Matrix: CID совпал" -ForegroundColor Green
 
-    Write-Host "PASS: HTTP, libp2p и Matrix дают один CID и проверенную подпись" -ForegroundColor Green
+    if (-not $SkipNostr) {
+        $homeC = Join-Path $work "c"
+        $homeD = Join-Path $work "d"
+        New-Item -ItemType Directory -Path $homeC, $homeD -Force | Out-Null
+        $procSource = Start-Process -FilePath $indexer -ArgumentList @("--addr", "127.0.0.1:$SourcePort", "--home", $homeB, "--token", "equivalence-source") -PassThru -WindowStyle Hidden
+        $procImport = Start-Process -FilePath $indexer -ArgumentList @("--addr", "127.0.0.1:$ImportPort", "--home", $homeC, "--token", $token) -PassThru -WindowStyle Hidden
+        foreach ($url in @("http://127.0.0.1:$SourcePort/healthz", "http://127.0.0.1:$ImportPort/healthz")) {
+            $ready = $false
+            for ($i = 0; $i -lt 40; $i++) {
+                Start-Sleep -Milliseconds 300
+                try {
+                    Invoke-RestMethod $url -TimeoutSec 2 | Out-Null
+                    $ready = $true
+                    break
+                } catch { }
+            }
+            if (-not $ready) { Fail "индексер не поднялся: $url" }
+        }
+        $announce = & $afm nostr-announce $cid --relay $NostrRelay --home $homeB
+        if ($LASTEXITCODE -ne 0) { Fail "nostr-announce: $announce" }
+        Start-Sleep -Seconds 3
+        $import = & $afm nostr-import --relay $NostrRelay --indexer "http://127.0.0.1:$ImportPort" --source "http://127.0.0.1:$SourcePort" --token $token --cid $cid --blob
+        if ($LASTEXITCODE -ne 0) { Fail "nostr-import: $import" }
+        if (($import -join " ") -notmatch "импортировано: 1") { Fail "nostr-import: $import" }
+        if (($import -join " ") -notmatch "ошибок: 0") { Fail "nostr-import: $import" }
+        & $afm pull $cid --from "http://127.0.0.1:$ImportPort" --home $homeD | Out-Null
+        if ($LASTEXITCODE -ne 0) { Fail "pull после Nostr" }
+        $nostrCid = (& $afm verify --cid $cid --home $homeD | Select-String -Pattern "манифест: (\S+)").Matches[0].Groups[1].Value
+        if ($nostrCid -ne $cid) { Fail "Nostr: $nostrCid вместо $cid" }
+        Write-Host "Nostr: CID совпал" -ForegroundColor Green
+    }
+
+    Write-Host "PASS: HTTP, Nostr, libp2p и Matrix дают один CID и проверенную подпись" -ForegroundColor Green
 } finally {
-    foreach ($proc in @($procIndexer, $procP2p)) {
+    foreach ($proc in @($procIndexer, $procP2p, $procSource, $procImport)) {
         if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
     }
     if (-not $Keep) { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }

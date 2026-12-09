@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFMN - один артефакт, один CID, любая оболочка</title>
+<meta name="description" content="AFMN - открытый протокол обмена артефактами для LLM-агентов и харнесов: навыки, датасеты, модели и отчёты с проверкой автора и байтов, без обязательного реестра.">
+<meta name="theme-color" content="#08101A">
+<style>
+  :root{
+    --bg:#F2F4F8;
+    --paper:#FFFFFF;
+    --ink:#0B1220;
+    --muted:#596474;
+    --line:#DCE2EA;
+    --line-strong:#C6CFDB;
+    --accent:#0B6B57;
+    --accent-soft:#E4F2EE;
+    --indigo:#3346D3;
+    --indigo-soft:#E8EAFB;
+    --amber:#8A5200;
+    --amber-soft:#FBF0DE;
+    --red:#A32118;
+    --dark:#08101A;
+    --dark-2:#0D1725;
+    --dark-text:#E9EFF7;
+    --dark-muted:#95A3B8;
+    --dark-line:#1D2A3A;
+    --radius:16px;
+    --radius-sm:10px;
+    --shadow:0 1px 2px rgba(11,18,32,.05),0 18px 40px -28px rgba(11,18,32,.35);
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
+    --maxw:1180px;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  img,svg{max-width:100%}
+  a{color:inherit}
+  h1,h2,h3,h4{margin:0;line-height:1.12;letter-spacing:-.02em;font-weight:650}
+  p{margin:0}
+  ul,ol{margin:0;padding:0;list-style:none}
+  code,kbd,pre{font-family:var(--mono)}
+
+  .wrap{width:min(var(--maxw),100% - 2*clamp(20px,5vw,48px));margin-inline:auto}
+  .skip{
+    position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;
+    padding:10px 16px;border-radius:0 0 10px 0;z-index:100;
+  }
+  .skip:focus{left:0}
+  :focus-visible{outline:2px solid var(--indigo);outline-offset:3px;border-radius:4px}
+
+  /* header */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(242,244,248,.86);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex;align-items:center;gap:24px;min-height:64px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.01em}
+  .brand svg{flex:none}
+  .brand small{display:block;font-family:var(--mono);font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.06em}
+  .nav-links{display:flex;gap:4px;margin-left:auto;align-items:center}
+  .nav-links a{
+    text-decoration:none;font-size:14px;color:var(--muted);padding:8px 10px;border-radius:8px;
+  }
+  .nav-links a:hover{color:var(--ink);background:#E7EBF2}
+  .nav-links .nav-cta{
+    font-size:14px;font-weight:600;text-decoration:none;color:#fff;background:var(--ink);
+    padding:9px 14px;border-radius:9px;white-space:nowrap;
+  }
+  .nav-links .nav-cta:hover{background:#18233A;color:#fff}
+  .nav-toggle{
+    display:none;margin-left:auto;border:1px solid var(--line-strong);background:var(--paper);
+    border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;cursor:pointer;align-items:center;gap:8px;
+  }
+  .nav-toggle svg{display:block}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:56px 56px;
+    opacity:.45;
+    mask-image:radial-gradient(ellipse 70% 70% at 70% 10%,#000 10%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 70% 70% at 70% 10%,#000 10%,transparent 75%);
+    pointer-events:none;
+  }
+  .hero-grid{
+    position:relative;display:grid;grid-template-columns:1.03fr .97fr;
+    gap:clamp(32px,5vw,72px);align-items:center;
+    padding:clamp(48px,7vw,88px) 0 clamp(48px,6vw,76px);
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    font-family:var(--mono);font-size:12px;color:var(--muted);
+    border:1px solid var(--line-strong);background:var(--paper);
+    padding:6px 10px;border-radius:999px;margin-bottom:22px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .hero h1{
+    font-size:clamp(2.35rem,4.9vw,4.05rem);
+    line-height:1.02;letter-spacing:-.045em;font-weight:680;
+    max-width:15ch;
+  }
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero-lead{
+    margin-top:22px;font-size:clamp(1rem,1.35vw,1.16rem);color:#3C4758;max-width:52ch;
+  }
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:15px;
+    padding:12px 18px;border-radius:10px;border:1px solid transparent;transition:transform .15s ease,background .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{background:#18233A}
+  .btn-ghost{background:var(--paper);border-color:var(--line-strong);color:var(--ink)}
+  .btn-ghost:hover{background:#E9EDF4}
+  .hero-note{margin-top:18px;font-size:13px;color:var(--muted)}
+  .hero-note code{font-size:12.5px;background:#E6EAF1;padding:2px 6px;border-radius:5px}
+
+  /* verify card */
+  .card-terminal{
+    background:var(--dark);color:var(--dark-text);border-radius:18px;
+    border:1px solid #16233A;box-shadow:0 40px 80px -40px rgba(8,16,26,.65);
+    overflow:hidden;
+  }
+  .term-bar{
+    display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--dark-line);
+    font-family:var(--mono);font-size:11px;color:var(--dark-muted);letter-spacing:.04em;
+  }
+  .term-dots{display:flex;gap:5px;margin-right:4px}
+  .term-dots i{width:8px;height:8px;border-radius:50%;background:#26344A;display:block}
+  .term-body{padding:16px 18px 18px}
+  .term-prompt{font-family:var(--mono);font-size:13px;color:#8FE3CB;overflow-wrap:anywhere}
+  .term-prompt span{color:#5C6C83}
+  .term-rows{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-family:var(--mono);font-size:12.5px}
+  .term-rows dt{color:#7E8CA3;white-space:nowrap}
+  .term-rows dd{margin:0;overflow-wrap:anywhere;color:#DCE6F2}
+  .term-rows dd.ok{color:#8FE3CB}
+  .term-rows dd.warn{color:#F3C078}
+  .term-foot{
+    margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;
+  }
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;
+    padding:5px 9px;border-radius:999px;border:1px solid transparent;
+  }
+  .tag-ok{background:rgba(143,227,203,.1);color:#8FE3CB;border-color:rgba(143,227,203,.25)}
+  .tag-warn{background:rgba(243,192,120,.1);color:#F3C078;border-color:rgba(243,192,120,.25)}
+
+  /* facts */
+  .facts{background:var(--paper);border-bottom:1px solid var(--line)}
+  .facts-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+  .fact{padding:22px 20px;border-left:1px solid var(--line)}
+  .fact:first-child{border-left:0;padding-left:0}
+  .fact b{display:block;font-size:clamp(1.3rem,2vw,1.55rem);letter-spacing:-.03em;line-height:1.1}
+  .fact span{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
+
+  /* sections */
+  section{padding:clamp(56px,8vw,104px) 0}
+  section[id],.hero{scroll-margin-top:76px}
+  .sec-head{
+    display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:start;margin-bottom:clamp(28px,4vw,44px);
+  }
+  .sec-num{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:8px}
+  .sec-head h2{font-size:clamp(1.75rem,3.2vw,2.6rem);letter-spacing:-.035em}
+  .sec-head p{margin-top:12px;color:var(--muted);max-width:66ch;font-size:clamp(.98rem,1.2vw,1.06rem)}
+  .kicker{font-family:var(--mono);font-size:11.5px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+
+  /* problem cards */
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;box-shadow:var(--shadow);
+  }
+  .card h3{font-size:1.02rem;letter-spacing:-.01em}
+  .card p{margin-top:9px;font-size:14px;color:var(--muted)}
+  .card-icon{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    background:#EDF0F5;color:var(--ink);margin-bottom:14px;
+  }
+
+  /* slices */
+  .slices-nav{
+    position:sticky;top:64px;z-index:20;margin:0 0 22px;
+    background:rgba(242,244,248,.92);backdrop-filter:blur(12px);
+    padding:10px 0;border-bottom:1px solid var(--line);
+  }
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;text-decoration:none;font-size:13px;color:var(--muted);
+    border:1px solid var(--line-strong);background:var(--paper);
+    padding:7px 12px;border-radius:999px;white-space:nowrap;
+  }
+  .chip:hover{color:var(--ink);border-color:var(--ink)}
+  .chip[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .slices-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .slice{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 26px 22px;scroll-margin-top:132px;
+    display:flex;flex-direction:column;
+  }
+  .slice-top{display:flex;align-items:baseline;gap:12px}
+  .slice-num{font-family:var(--mono);font-size:12px;color:var(--accent)}
+  .slice h3{font-size:1.24rem;letter-spacing:-.02em}
+  .slice-lead{margin-top:12px;color:#3C4758;font-size:15px}
+  .slice-list{margin-top:16px;display:grid;gap:9px}
+  .slice-list li{position:relative;padding-left:20px;font-size:14px;color:var(--muted)}
+  .slice-list li::before{
+    content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;
+    border-radius:2px;background:var(--accent-soft);border:1px solid var(--accent);
+  }
+  .slice-list code{font-size:12.5px;background:#EEF1F6;padding:1px 5px;border-radius:4px;color:var(--ink)}
+  .slice-meta{
+    margin:20px 0 0;padding-top:16px;border-top:1px dashed var(--line-strong);
+    display:grid;gap:10px;font-size:13px;
+  }
+  .slice-meta div{display:grid;grid-template-columns:104px 1fr;gap:12px}
+  .slice-meta dt{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding-top:2px}
+  .slice-meta dd{margin:0;color:var(--ink)}
+  .slice-meta .limit dd{color:var(--muted)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .step{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .step-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .step-num{
+    width:30px;height:30px;border-radius:8px;background:var(--ink);color:#fff;
+    display:grid;place-items:center;font-family:var(--mono);font-size:12.5px;flex:none;
+  }
+  .step h3{font-size:1.05rem}
+  .step p{font-size:14px;color:var(--muted)}
+  .code{
+    position:relative;background:var(--dark-2);border:1px solid #182638;border-radius:12px;
+    margin-top:14px;overflow:hidden;max-width:100%;min-width:0;
+  }
+  .code pre{
+    margin:0;padding:14px 44px 14px 16px;overflow-x:auto;font-size:12.5px;line-height:1.7;color:#D8E3F0;
+  }
+  .code .c{color:#7E8CA3}
+  .code .g{color:#8FE3CB}
+  .code .y{color:#F3C078}
+  .copy{
+    position:absolute;top:8px;right:8px;border:1px solid #2A3A50;background:#101C2C;color:#9FB0C6;
+    border-radius:7px;padding:4px 8px;font:inherit;font-family:var(--mono);font-size:10.5px;cursor:pointer;
+  }
+  .copy:hover{color:#fff;border-color:#3E5470}
+  .copy.done{color:#8FE3CB;border-color:#2C6B5B}
+
+  /* mount */
+  .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .level{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+  .level::after{
+    content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;
+    background:var(--accent-soft);opacity:.7;
+  }
+  .level-tag{font-family:var(--mono);font-size:12px;color:var(--accent);position:relative}
+  .level h3{font-size:1.1rem;margin-top:8px;position:relative}
+  .level p{font-size:13.5px;color:var(--muted);margin-top:8px;position:relative}
+  .level ul{margin-top:12px;display:grid;gap:6px;position:relative}
+  .level li{font-size:13px;color:var(--muted);padding-left:16px;position:relative}
+  .level li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .grid-4 > *,.personas > *,.steps > *,.split > *,.start-grid > *,.levels > *,.slices-grid > *,.trust-grid > *,.state > *,.facts-grid > *{min-width:0}
+  .note{
+    border-left:3px solid var(--accent);background:var(--accent-soft);
+    padding:14px 16px;border-radius:0 10px 10px 0;font-size:13.5px;color:#17463C;margin-top:16px;
+  }
+
+  /* trust */
+  .band{background:var(--dark);color:var(--dark-text)}
+  .band .sec-num{color:var(--dark-muted)}
+  .band .sec-head p{color:var(--dark-muted)}
+  .band .kicker{color:#8FE3CB}
+  .trust-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,48px);align-items:start}
+  .trust-list{display:grid;gap:14px}
+  .trust-item{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start}
+  .trust-item svg{margin-top:4px}
+  .trust-item h3{font-size:1rem;color:var(--dark-text)}
+  .trust-item p{font-size:14px;color:var(--dark-muted);margin-top:4px}
+  .json{
+    background:#060C14;border:1px solid var(--dark-line);border-radius:14px;overflow:hidden;
+  }
+  .json .term-bar{background:#060C14}
+  .json pre{margin:0;padding:18px;overflow-x:auto;font-size:12.5px;line-height:1.75;color:#C9D6E6}
+  .json .k{color:#9FB8FF}
+  .json .s{color:#8FE3CB}
+  .json .b{color:#F3C078}
+  .json .m{color:#7E8CA3}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .legend span{font-family:var(--mono);font-size:11px;color:var(--dark-muted);border:1px solid var(--dark-line);padding:5px 9px;border-radius:999px}
+
+  /* kinds */
+  .kinds{display:flex;flex-wrap:wrap;gap:8px}
+  .kind{
+    font-family:var(--mono);font-size:12.5px;background:var(--paper);border:1px solid var(--line-strong);
+    padding:6px 11px;border-radius:8px;
+  }
+  .kind b{font-weight:600}
+  .kind span{color:var(--muted);font-family:var(--font);font-size:12px;margin-left:6px}
+
+  /* personas */
+  .personas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .persona h3{font-size:.98rem}
+  .persona p{font-size:13.5px;color:var(--muted);margin-top:8px}
+  .persona .role{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.05em;text-transform:uppercase}
+
+  /* state */
+  .state{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}
+  .checklist{display:grid;grid-template-columns:1fr;gap:11px}
+  .check{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:14px;align-items:start}
+  .check svg{margin-top:3px;color:var(--accent)}
+  .limits{background:var(--amber-soft);border:1px solid #EBD3AC;border-radius:var(--radius);padding:22px}
+  .limits h3{font-size:1rem;color:#6B4100}
+  .limits ul{margin-top:12px;display:grid;gap:9px}
+  .limits li{font-size:13.5px;color:#7A5314;padding-left:16px;position:relative}
+  .limits li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+
+  /* faq */
+  .faq{display:grid;gap:10px;max-width:860px}
+  details{
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0;
+  }
+  summary{
+    cursor:pointer;padding:16px 18px;font-weight:600;font-size:15px;list-style:none;
+    display:flex;justify-content:space-between;gap:16px;align-items:center;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-family:var(--mono);color:var(--muted);font-size:18px;line-height:1}
+  details[open] summary::after{content:"-"}
+  details p{padding:0 18px 16px;color:var(--muted);font-size:14px;max-width:72ch}
+
+  /* start */
+  .start-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .start-card{background:var(--dark);color:var(--dark-text);border-radius:18px;padding:clamp(24px,3vw,34px);border:1px solid #16233A}
+  .start-card h3{font-size:1.35rem;letter-spacing:-.02em}
+  .start-card p{color:var(--dark-muted);font-size:14px;margin-top:8px}
+  .start-card .code{margin-top:16px}
+
+  /* footer */
+  footer{background:var(--dark);color:var(--dark-muted);padding:44px 0 36px;border-top:1px solid #101B2A}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+  .foot-brand{color:var(--dark-text);font-weight:700;display:flex;align-items:center;gap:10px}
+  .foot-note{font-size:12.5px;margin-top:12px;max-width:44ch;line-height:1.65}
+  .foot-col h4{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7E8CA3}
+  .foot-col ul{margin-top:12px;display:grid;gap:8px}
+  .foot-col a{color:var(--dark-muted);text-decoration:none;font-size:13.5px}
+  .foot-col a:hover{color:#fff}
+  .foot-bottom{
+    margin-top:32px;padding-top:18px;border-top:1px solid #101B2A;
+    display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:12px;
+  }
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:1000px){
+    .hero-grid{grid-template-columns:1fr;gap:36px}
+    .hero h1{max-width:18ch}
+    .facts-grid{grid-template-columns:repeat(3,1fr)}
+    .fact:nth-child(4){border-left:0;padding-left:0}
+    .fact{border-top:1px solid var(--line);padding-top:18px;padding-bottom:18px}
+    .grid-4,.personas{grid-template-columns:1fr 1fr}
+    .slices-grid,.steps,.split,.start-grid{grid-template-columns:1fr}
+    .levels{grid-template-columns:1fr}
+    .trust-grid,.state{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:760px){
+    .nav-links{display:none}
+    .nav-toggle{display:inline-flex}
+    .nav-open .nav-links{
+      display:flex;position:absolute;left:0;right:0;top:64px;
+      flex-direction:column;align-items:stretch;gap:2px;
+      background:var(--paper);border-bottom:1px solid var(--line);padding:10px 16px 16px;
+      box-shadow:0 18px 30px -20px rgba(11,18,32,.4);
+    }
+    .nav-open .nav-links a{padding:11px 8px}
+    .nav-open .nav-cta{margin-left:0;text-align:center;margin-top:6px}
+    .slices-nav{position:static;top:auto;padding:0 0 16px;background:transparent;backdrop-filter:none;border-bottom:0}
+    .chips{flex-wrap:wrap;overflow:visible}
+    .slice{scroll-margin-top:80px}
+    .sec-head{grid-template-columns:36px 1fr;gap:10px}
+    .grid-4,.personas,.checklist{grid-template-columns:1fr}
+    .facts-grid{grid-template-columns:1fr 1fr}
+    .fact:nth-child(3){border-left:0;padding-left:0}
+    .fact:nth-child(4){border-left:1px solid var(--line);padding-left:20px}
+    .term-rows{grid-template-columns:1fr;gap:2px 0}
+    .term-rows dt{margin-top:6px;font-size:11px}
+    .slice{padding:22px}
+    .slice-meta div{grid-template-columns:1fr;gap:2px}
+    .foot-grid{grid-template-columns:1fr}
+    .hero h1{font-size:clamp(2.1rem,9vw,3rem)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .btn:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<header class="nav" id="top">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="AFMN, на главную">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="28" height="28" rx="8" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M9 20.5 15 9l6 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="9" cy="20.5" r="2" fill="currentColor"/>
+        <circle cx="15" cy="9" r="2" fill="currentColor"/>
+        <circle cx="21" cy="20.5" r="2" fill="currentColor"/>
+      </svg>
+      <span>AFMN<small>PROTOCOL 0.1</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" id="navToggle">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      Меню
+    </button>
+    <nav class="nav-links" id="nav-links" aria-label="Основная навигация">
+      <a href="#effect">Эффект</a>
+      <a href="#how">Как работает</a>
+      <a href="#mount">Подсистема</a>
+      <a href="#trust">Доверие</a>
+      <a href="#faq">Вопросы</a>
+      <a class="nav-cta" href="#start">Подключить</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Открытый протокол, не сервис</span>
+        <h1>Один артефакт.<br>Один CID.<br><em>Любая оболочка.</em></h1>
+        <p class="hero-lead">
+          AFMN связывает агентов, харнесы и вендоров одним способом публикации и получения файлов:
+          навыков, датасетов, моделей и отчётов. Без обязательного реестра. С проверкой автора и байтов
+          до того, как артефакт попадёт в работу.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#start">Подключить за 5 минут
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#effect">Эффект по шести срезам</a>
+        </div>
+        <p class="hero-note">Поверх HTTP, BitTorrent, IPFS. Без токена и блокчейна. Версии фиксируются в lock-файле.</p>
+      </div>
+
+      <div class="card-terminal" aria-label="Пример проверки артефакта">
+        <div class="term-bar">
+          <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          afm - проверка перед установкой
+        </div>
+        <div class="term-body">
+          <p class="term-prompt"><span>$</span> afm get pdf-extract@2.1.0</p>
+          <dl class="term-rows">
+            <dt>манифест</dt><dd>bagaai...7f3</dd>
+            <dt>артефакт</dt><dd>bafkrei...q2m</dd>
+            <dt>автор</dt><dd>did:key:z6Mk...9xF</dd>
+            <dt>лицензия</dt><dd>MIT</dd>
+            <dt>проверка</dt><dd class="ok">CID, chunk_root, подпись Ed25519</dd>
+            <dt>доверие</dt><dd class="warn">автор вне списка доверия</dd>
+          </dl>
+          <div class="term-foot">
+            <span class="tag tag-ok">целостность подтверждена</span>
+            <span class="tag tag-warn">решение за вами</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACTS -->
+  <div class="facts">
+    <div class="wrap">
+      <div class="facts-grid">
+        <div class="fact"><b>3</b><span>транспорта на один CID</span></div>
+        <div class="fact"><b>4</b><span>привязки обмена</span></div>
+        <div class="fact"><b>H0-H2</b><span>уровня подключения</span></div>
+        <div class="fact"><b>11</b><span>типов артефактов</span></div>
+        <div class="fact"><b>0</b><span>обязательных реестров</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">01</div>
+        <div>
+          <p class="kicker">Проблема</p>
+          <h2>Файлы есть. Общего слоя нет.</h2>
+          <p>Транспортов много. Не хватает одного контракта, который говорит, что именно опубликовано, кем подписано и как это проверить, не доверяя серверу.</p>
+        </div>
+      </div>
+      <div class="grid-4">
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="4" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="14" height="4" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <h3>У каждого вендора свой реестр</h3>
+          <p>Свой каталог, свои правила публикации, свой поиск. Один и тот же навык живёт в трёх местах по-разному.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M3 5h7v8H3zM8 9h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 6l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Форматы не совпадают</h3>
+          <p>Навык это то Markdown с файлами, то zip с манифестом, то запись в базе. Перенос требует ручной работы.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M9 2l6 3v4c0 4-2.6 6.2-6 7-3.4-.8-6-3-6-7V5l6-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.5 9l1.8 1.8L12 7.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Проверка у всех своя</h3>
+          <p>Подпись, хеш, лицензия и SBOM проверяются по-разному или не проверяются вовсе. Доверие держится на репутации сайта.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M9 2v5M9 11v5M2 9h5M11 9h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="9" r="2.2" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <h3>Один канал ломает доступ</h3>
+          <p>Блокировка домена, реестра или порта оставляет агента без нужного файла, хотя байты где-то есть.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIX SLICES -->
+  <section id="effect" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">02</div>
+        <div>
+          <p class="kicker">Ценность</p>
+          <h2>Эффект по шести срезам</h2>
+          <p>Один протокол, шесть разных получателей выгоды. Для каждого указано, что он получает, чем это проверяется и где граница.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slices-nav" aria-label="Навигация по срезам">
+      <div class="wrap">
+        <div class="chips" id="chips">
+          <a class="chip" href="#slice-user" data-slice="slice-user">Пользователь</a>
+          <a class="chip" href="#slice-llm" data-slice="slice-llm">LLM</a>
+          <a class="chip" href="#slice-subsystem" data-slice="slice-subsystem">Подсистема</a>
+          <a class="chip" href="#slice-harness" data-slice="slice-harness">Харнесы</a>
+          <a class="chip" href="#slice-internet" data-slice="slice-internet">Интернет</a>
+          <a class="chip" href="#slice-infra" data-slice="slice-infra">Инфраструктура</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="slices-grid">
+
+        <article class="slice reveal" id="slice-user">
+          <div class="slice-top"><span class="slice-num">01</span><h3>Пользователь</h3></div>
+          <p class="slice-lead">Найти, проверить и поставить артефакт можно без доверия к сайту, который его отдал.</p>
+          <ul class="slice-list">
+            <li>Автор, версия, лицензия и размер видны до скачивания.</li>
+            <li>Установка из <code>afm.lock</code> воспроизводит те же CID через месяц и на другой машине.</li>
+            <li>Офлайн-пакет и bundle работают в закрытом контуре без сети.</li>
+          </ul>
+          <dl class="slice-meta">
+            <div><dt>Доказательство</dt><dd>Повторная установка из lock даёт те же CID, расхождение ловится как <code>CID_MISMATCH</code>.</dd></div>
+            <div class="limit"><dt>Граница</dt><dd>Это не сетевой диск: нет совместного редактирования и синхронизации папок.</dd></div>
+          </dl>
+        </article>
+
+        <article class="slice reveal" id="slice-llm">
+          <div class="slice-top"><span class="slice-num">02</span><h3>LLM и агент</h3></div>
+          <p class="slice-lead">Артефакт приходит как проверенный объект файловой системы, а не как текст в контексте.</p>
+          <ul class="slice-list">
+            <li>Токены тратятся на выбор и работу, а не на пересказ содержимого файла.</li>
+            <li>CID в журнале прогона делает эксперимент воспроизводимым.</li>
+            <li>Ответы MCP содержат объект доверия: подпись и безопасность не смешиваются.</li>
+          </ul>
+          <dl class="slice-meta">
+            <div><dt>Доказательство</dt><dd>MCP возвращает локальный путь и trust, блоб не попадает в контекст модели.</dd></div>
+            <div class="limit"><dt>Граница</dt><dd>Не заменяет RAG, inference и обучение моделей.</dd></div>
+          </dl>
+        </article>
+
+        <article class="slice reveal" id="slice-subsystem">
+          <div class="slice-top"><span class="slice-num">03</span><h3>Подсистема для харнесов</h3></div>
+          <p class="slice-lead">Оболочка монтирует хранилище артефактов так же, как подключает подсистему памяти.</p>
+          <ul class="slice-list">
+            <li>Один контракт: resolve, search, fetch, verify, revoke-check, publish, pin.</li>
+            <li>Политика, кэш и аудит живут в демоне, а не в каждой оболочке.</li>
+            <li>Три уровня: H0 только HTTP, H1 демон и MCP, H2 работа без гейтвея.</li>
+          </ul>
+          <dl class="slice-meta">
+            <div><dt>Доказательство</dt><dd>Две оболочки на разных уровнях обмениваются артефактом без общей кодовой базы.</dd></div>
+            <div class="limit"><dt>Граница</dt><dd>H0 не даёт кэша и не работает при недоступном гейтвее.</dd></div>
+          </dl>
+        </article>
+
+        <article class="slice reveal" id="slice-harness">
+          <div class="slice-top"><span class="slice-num">04</span><h3>Харнесы и агентская работа</h3></div>
+          <p class="slice-lead">Одна интеграция вместо N, обратимые версии и след каждого решения.</p>
+          <ul class="slice-list">
+            <li>install, update, rollback и remove с событиями аудита.</li>
+            <li>pin и gc держат диск под контролем, квоты ограничивают автора.</li>
+            <li>Журнал сессии фиксирует, чем именно работал агент и с какой лицензией.</li>
+          </ul>
+          <dl class="slice-meta">
+            <div><dt>Доказательство</dt><dd>Откат возвращает предыдущий CID, событие остаётся в журнале.</dd></div>
+            <div class="limit"><dt>Граница</dt><dd>Права пользователя, UI и политика организации остаются за оболочкой.</dd></div>
+          </dl>
+        </article>
+
+        <article class="slice reveal" id="slice-internet">
+          <div class="slice-top"><span class="slice-num">05</span><h3>Глобальная сеть</h3></div>
+          <p class="slice-lead">Открытый слой артефактов над существующими транспортами, а не ещё один реестр.</p>
+          <ul class="slice-list">
+            <li>Одинаковые байты дают один CID: дедупликация между вендорами и зеркалами.</li>
+            <li>Подписанные снимки и зеркала заменяют тяжёлый центральный индекс.</li>
+            <li>Интероп с IPFS, BitTorrent и Nostr вместо нового силоза.</li>
+          </ul>
+          <dl class="slice-meta">
+            <div><dt>Доказательство</dt><dd>Один CID получен по HTTP, BitTorrent и IPFS с проверкой кусков.</dd></div>
+            <div class="limit"><dt>Граница</dt><dd>Не заменяет HTTP и CDN и не гарантирует доступность редкого файла.</dd></div>
+          </dl>
+        </article>
+
+        <article class="slice reveal" id="slice-infra">
+          <div class="slice-top"><span class="slice-num">06</span><h3>Инфраструктура</h3></div>
+          <p class="slice-lead">Метаданные мелкие и частые, блобы крупные и пиковые. Это другая экономика нагрузки.</p>
+          <ul class="slice-list">
+            <li>Индексер становится дешёвой репликой: дельта-снимки и подпись вместо тяжёлой базы.</li>
+            <li>Хранение становится основным расходом: pin, TTL и квоты вместо бесконечного роста.</li>
+            <li>SLO на p95 резолва, первый байт, попадание в кэш и отставание зеркал.</li>
+          </ul>
+          <dl class="slice-meta">
+            <div><dt>Доказательство</dt><dd>Дельта-снимок сливается в тот же результат, что полный снимок.</dd></div>
+            <div class="limit"><dt>Граница</dt><dd>Не создаёт экономику хранения и стимулы для операторов.</dd></div>
+          </dl>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" style="background:var(--paper);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">03</div>
+        <div>
+          <p class="kicker">Механика</p>
+          <h2>Четыре шага, один контракт</h2>
+          <p>Публикация, обнаружение, передача и проверка разделены. Любой шаг можно заменить, не меняя остальные.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <div class="step-head"><span class="step-num">1</span><h3>Публикация</h3></div>
+          <p>Файл режется на куски по 256 КиБ, считается дерево Меркла и CID. Манифест подписывается ключом автора.</p>
+          <div class="code">
+            <button class="copy" type="button" data-copy="code-publish" aria-label="Скопировать команду публикации">копировать</button>
+            <pre id="code-publish"><span class="c"># один файл или целый навык</span>
+afm publish ./pdf-extract.zip --kind skill \
+  --name pdf-extract --version 2.1.0 \
+  --license MIT</pre>
+          </div>
+        </article>
+        <article class="step reveal">
+          <div class="step-head"><span class="step-num">2</span><h3>Обнаружение</h3></div>
+          <p>CID находят через DHT, федеративные индексеры, Nostr и Matrix. Индексер это кэш, а не источник истины.</p>
+          <div class="code">
+            <button class="copy" type="button" data-copy="code-resolve" aria-label="Скопировать команду поиска">копировать</button>
+            <pre id="code-resolve"><span class="c"># имя, версия или CID</span>
+afm resolve pdf-extract@2.1.0 --json
+afm search pdf --kind skill --tag pdf</pre>
+          </div>
+        </article>
+        <article class="step reveal">
+          <div class="step-head"><span class="step-num">3</span><h3>Передача</h3></div>
+          <p>Байты идут любым доступным транспортом. Транспорт не доверенный: он даёт только байты.</p>
+          <div class="code">
+            <button class="copy" type="button" data-copy="code-pull" aria-label="Скопировать команду загрузки">копировать</button>
+            <pre id="code-pull">afm pull bagaai...7f3 \
+  --from https://afmn.tech \
+  --from magnet:?xt=urn:btih:...</pre>
+          </div>
+        </article>
+        <article class="step reveal">
+          <div class="step-head"><span class="step-num">4</span><h3>Проверка</h3></div>
+          <p>Подпись и CID манифеста проверяются до байтов. После сборки проверяются размер, CID и chunk_root.</p>
+          <div class="code">
+            <button class="copy" type="button" data-copy="code-verify" aria-label="Скопировать команду проверки">копировать</button>
+            <pre id="code-verify">afm verify --cid bagaai...7f3
+<span class="g">ok</span>  подпись Ed25519
+<span class="g">ok</span>  CID манифеста и артефакта
+<span class="y">! </span>  автор вне списка доверия</pre>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOUNT -->
+  <section id="mount">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">04</div>
+        <div>
+          <p class="kicker">Подсистема</p>
+          <h2>Монтируется в оболочку, а не переписывает её</h2>
+          <p>Слой <code style="font-size:.9em;background:#E6EAF1;padding:2px 6px;border-radius:5px">afm-mount</code> задаёт операции, политику, коды отказа и аудит. Харнес выбирает уровень и показывает результат.</p>
+        </div>
+      </div>
+
+      <div class="levels">
+        <article class="level reveal">
+          <span class="level-tag">H0</span>
+          <h3>Только HTTP</h3>
+          <p>Гейтвей, манифест, Range и проверка CID по документированному алгоритму.</p>
+          <ul>
+            <li>Без демона и установки</li>
+            <li>Проверка в 20 строк</li>
+            <li>Нет кэша и pin</li>
+          </ul>
+        </article>
+        <article class="level reveal">
+          <span class="level-tag">H1</span>
+          <h3>Демон и MCP</h3>
+          <p>Один контракт для CLI, MCP и SDK. Политика и аудит в демоне.</p>
+          <ul>
+            <li>Кэш и pin</li>
+            <li>Уровни доверия и коды отказа</li>
+            <li>Lock-файл и откат</li>
+          </ul>
+        </article>
+        <article class="level reveal">
+          <span class="level-tag">H2</span>
+          <h3>Сеть и офлайн</h3>
+          <p>DHT, приватные группы, bundle и работа без гейтвея.</p>
+          <ul>
+            <li>Обнаружение без сервера</li>
+            <li>Bundle для наборов</li>
+            <li>Полный аудит решений</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="split">
+        <div class="reveal">
+          <h3 style="font-size:1.05rem;margin-bottom:10px">Состав зависимостей фиксируется</h3>
+          <p style="color:var(--muted);font-size:14px">Lock-файл хранит CID, лицензию и автора. Установка не выбирает другую версию, а расхождение локального файла не перезаписывается молча.</p>
+          <div class="code">
+            <button class="copy" type="button" data-copy="code-lock" aria-label="Скопировать пример lock-файла">копировать</button>
+            <pre id="code-lock">{
+  "afm": "0.1",
+  "policy_digest": "sha256:...",
+  "entries": [
+    {"name": "pdf-extract", "version": "2.1.0",
+     "manifest": "bagaai...7f3",
+     "artifact": "bafkrei...q2m",
+     "license": "MIT", "author": "did:key:z6Mk..."}
+  ]
+}</pre>
+          </div>
+        </div>
+        <div class="reveal">
+          <h3 style="font-size:1.05rem;margin-bottom:10px">Набор файлов передаётся целиком</h3>
+          <p style="color:var(--muted);font-size:14px">Bundle описывает комплект одним CID. Импорт либо полный, либо отменяется: частичный успех не объявляется.</p>
+          <div class="code">
+            <button class="copy" type="button" data-copy="code-bundle" aria-label="Скопировать пример bundle">копировать</button>
+            <pre id="code-bundle">{
+  "afm": "0.1",
+  "entries": [
+    {"name": "pdf-extract", "version": "2.1.0",
+     "manifest": "bagaai...7f3",
+     "artifact": "bafkrei...q2m",
+     "path": "skill/",
+     "media_type": "application/zip"}
+  ]
+}</pre>
+          </div>
+        </div>
+      </div>
+      <p class="note reveal">Проверка одна и та же для CLI, MCP и SDK. Оболочка не реализует подпись заново, поэтому поведение харнесов не расходится.</p>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section id="trust" class="band">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">05</div>
+        <div>
+          <p class="kicker">Доверие</p>
+          <h2>Подпись отвечает, кто подписал. Она не отвечает, безопасно ли это.</h2>
+          <p>AFMN разделяет целостность и доверие. Верная подпись не даёт зелёного статуса, если автор неизвестен, а исполняемый артефакт не запускается сам.</p>
+        </div>
+      </div>
+      <div class="trust-grid">
+        <div class="trust-list reveal">
+          <div class="trust-item">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2l6 3v4c0 4-2.6 6.2-6 7-3.4-.8-6-3-6-7V5l6-3z" stroke="#8FE3CB" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <div><h3>Целостность</h3><p>CID манифеста и артефакта, дерево Меркла по кускам, размер. Несовпадение означает отказ, а не предупреждение.</p></div>
+          </div>
+          <div class="trust-item">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="6" r="3" stroke="#8FE3CB" stroke-width="1.5"/><path d="M3.5 15c.8-2.8 3-4.3 5.5-4.3s4.7 1.5 5.5 4.3" stroke="#8FE3CB" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <div><h3>Автор</h3><p>Ключ Ed25519 и локальный список доверия. По умолчанию список пуст: доверие выдаёт человек или политика организации.</p></div>
+          </div>
+          <div class="trust-item">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h12M9 3v12" stroke="#8FE3CB" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="9" r="6.5" stroke="#8FE3CB" stroke-width="1.5"/></svg>
+            <div><h3>Политика</h3><p>Лицензии, квоты, sandbox для tool и code, область видимости. Политика задаётся в демоне и не ослабляется оболочкой.</p></div>
+          </div>
+          <div class="trust-item">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="#F3C078" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <div><h3>Отказ при неопределённости</h3><p>Неизвестный CID даёт NOT_FOUND. Ближайшее совпадение не подставляется, отозванный артефакт не монтируется.</p></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="json">
+            <div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>afm verify --json</div>
+            <pre>{
+  <span class="k">"signature"</span>: <span class="s">"valid"</span>,
+  <span class="k">"content"</span>: <span class="s">"match"</span>,
+  <span class="k">"author_known"</span>: <span class="b">false</span>,
+  <span class="k">"author_trust"</span>: <span class="s">"unknown"</span>,
+  <span class="k">"safety"</span>: <span class="s">"missing"</span>,
+  <span class="k">"revoked"</span>: <span class="b">false</span>
+}</pre>
+          </div>
+          <div class="legend">
+            <span>signature: valid | invalid | absent</span>
+            <span>author_trust: unknown | known | trusted | blocked</span>
+            <span>revoked: true | false</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARTIFACTS -->
+  <section id="artifacts">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">06</div>
+        <div>
+          <p class="kicker">Что передаётся</p>
+          <h2>От промпта до контейнера</h2>
+          <p>Один манифест описывает тип, требования к среде, провенанс и метки безопасности. Тип задаёт политику проверки, а не расширение файла.</p>
+        </div>
+      </div>
+      <div class="kinds reveal">
+        <span class="kind"><b>prompt</b><span>шаблоны</span></span>
+        <span class="kind"><b>skill</b><span>навыки</span></span>
+        <span class="kind"><b>tool</b><span>MCP и плагины</span></span>
+        <span class="kind"><b>dataset</b><span>корпуса</span></span>
+        <span class="kind"><b>model</b><span>веса и LoRA</span></span>
+        <span class="kind"><b>eval</b><span>отчёты</span></span>
+        <span class="kind"><b>code</b><span>код и патчи</span></span>
+        <span class="kind"><b>document</b><span>документы</span></span>
+        <span class="kind"><b>media</b><span>медиа</span></span>
+        <span class="kind"><b>container</b><span>OCI-образы</span></span>
+        <span class="kind"><b>other</b><span>прочее</span></span>
+      </div>
+
+      <div class="grid-4" style="margin-top:22px">
+        <article class="card reveal">
+          <h3>Единый манифест</h3>
+          <p>13 обязательных полей: CID, размер, chunk_root, тип, имя, версия, лицензия, автор, время и подписи.</p>
+        </article>
+        <article class="card reveal">
+          <h3>Провенанс</h3>
+          <p>Источник, сборка и SBOM. Проверяются отдельно от байтов и попадают в поиск.</p>
+        </article>
+        <article class="card reveal">
+          <h3>Метки безопасности</h3>
+          <p>PII, инъекции, malware, рейтинг содержимого. Клиент показывает их до установки.</p>
+        </article>
+        <article class="card reveal">
+          <h3>Версии и отзыв</h3>
+          <p>Версия это новый CID. REVOKE убирает имя и версию из выдачи, копии у получателей остаются.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONAS -->
+  <section id="who" style="background:var(--paper);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">07</div>
+        <div>
+          <p class="kicker">Для кого</p>
+          <h2>Четыре разные задачи, один протокол</h2>
+        </div>
+      </div>
+      <div class="personas">
+        <article class="card persona reveal">
+          <p class="role">Разработчик агента</p>
+          <h3>Подключить навыки и данные</h3>
+          <p>Один SDK или MCP вместо десяти интеграций. Кэш, проверка и политика уже внутри.</p>
+        </article>
+        <article class="card persona reveal">
+          <p class="role">Вендор харнеса</p>
+          <h3>Совместимость без потери лица</h3>
+          <p>Свой UI и права пользователя, общий контракт и поведение, которое не расходится с другими.</p>
+        </article>
+        <article class="card persona reveal">
+          <p class="role">Автор навыка</p>
+          <h3>Публиковать и обновлять</h3>
+          <p>Имена, версии, подписи и лицензии. Старая версия остаётся доступной по CID.</p>
+        </article>
+        <article class="card persona reveal">
+          <p class="role">Исследователь</p>
+          <h3>Воспроизводимость</h3>
+          <p>Датасет, модель и отчёт связаны CID. Прогон можно повторить и сравнить.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATE -->
+  <section id="state">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">08</div>
+        <div>
+          <p class="kicker">Состояние</p>
+          <h2>Протокол доведён до рабочего контура</h2>
+          <p>Этапы 0-7 закрыты: от CID и подписи до подсистемы для харнесов, зеркал и эксплуатации.</p>
+        </div>
+      </div>
+      <div class="state">
+        <div class="checklist reveal">
+          <div class="check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CID, манифест, подпись и проверка кусков</span></div>
+          <div class="check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Четыре привязки обмена и эквивалентность</span></div>
+          <div class="check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>HTTP, BitTorrent и IPFS на один CID</span></div>
+          <div class="check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Уровни H0-H2 и профиль conformance</span></div>
+          <div class="check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Уровни доверия и запрет автозапуска</span></div>
+          <div class="check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bundle, lock и полный импорт набора</span></div>
+          <div class="check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Корпус, зеркала и второй оператор</span></div>
+          <div class="check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>SLO, жалобы и deny-list</span></div>
+        </div>
+        <aside class="limits reveal">
+          <h3>Чего протокол не обещает</h3>
+          <ul>
+            <li>Абсолютной анонимности: приватность даёт Tor или I2P, но не гарантию.</li>
+            <li>Абсолютной доступности: редкий файл исчезает без pin и зеркал.</li>
+            <li>Репутации и оплаты: это отдельные задачи, не ядро.</li>
+            <li>Сетевого диска: набор это снимок, а не общая папка.</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="background:var(--paper);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">09</div>
+        <div>
+          <p class="kicker">Вопросы</p>
+          <h2>Коротко о главном</h2>
+        </div>
+      </div>
+      <div class="faq">
+        <details class="reveal">
+          <summary>Это ещё один центральный реестр?</summary>
+          <p>Нет. Индексеров может быть сколько угодно, каждый отдаёт подписанный снимок, клиент сливает результаты и не зависит от одного адреса. Индексер это кэш, а не источник истины.</p>
+        </details>
+        <details class="reveal">
+          <summary>Нужен ли токен или блокчейн?</summary>
+          <p>Нет. Проверяемость дают CID, подпись Ed25519 и дерево Меркла. Токен и цепочка не решают хранение и качество, зато добавляют стоимость и регуляторные риски.</p>
+        </details>
+        <details class="reveal">
+          <summary>Что будет, если сайт проекта недоступен?</summary>
+          <p>CID ищется через DHT, зеркала и кэш. На уровне H0 без гейтвея работать нельзя, на H1 и H2 остаются кэш, pin и другие источники. Редкий файл без pin может исчезнуть, это честное ограничение.</p>
+        </details>
+        <details class="reveal">
+          <summary>Можно ли передавать приватные файлы?</summary>
+          <p>Да: unlisted, token, encrypted, приватная Matrix-комната и Tor или I2P как транспорт. Для чувствительных данных шифрование выполняется до публикации, а манифест описывает уже шифрованный поток.</p>
+        </details>
+        <details class="reveal">
+          <summary>Чем это отличается от IPFS или Git?</summary>
+          <p>CID и транспорт взяты у IPFS, слои и подписи у OCI, объявления у Nostr. AFMN добавляет модель артефакта, лицензию, провенанс, уровни доверия и слой монтирования для харнесов. Это слой над транспортами, а не замена им.</p>
+        </details>
+        <details class="reveal">
+          <summary>Кто отвечает за незаконный контент?</summary>
+          <p>Узел не проверяет весь контент, но обязан реагировать на жалобы. Есть политика жалоб, hash deny-list и отчёт прозрачности. Отзыв убирает артефакт из выдачи, но не отменяет копии у тех, кто уже скачал.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- START -->
+  <section id="start">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-num">10</div>
+        <div>
+          <p class="kicker">Начать</p>
+          <h2>Подключите AFMN к своей оболочке</h2>
+          <p>Начните с HTTP-гейтвея или поднимите локальный узел. Оба пути дают один и тот же CID и одну и ту же проверку.</p>
+        </div>
+      </div>
+      <div class="start-grid">
+        <article class="start-card reveal">
+          <h3>Уровень H0: без установки</h3>
+          <p>Поиск, манифест, загрузка по Range и проверка CID по документированному алгоритму.</p>
+          <div class="code">
+            <button class="copy" type="button" data-copy="code-h0" aria-label="Скопировать запрос поиска">копировать</button>
+            <pre id="code-h0">GET https://afmn.tech/v0.1/search?q=pdf&amp;kind=skill
+GET https://afmn.tech/v0.1/manifest/&lt;manifest-cid&gt;
+GET https://afmn.tech/blob/&lt;artifact-cid&gt;
+Range: bytes=0-262143</pre>
+          </div>
+        </article>
+        <article class="start-card reveal">
+          <h3>Уровень H1: локальный узел</h3>
+          <p>Ключи, CAS, публикация, кэш, lock и аудит. Дальше MCP подключается к демону.</p>
+          <div class="code">
+            <button class="copy" type="button" data-copy="code-h1" aria-label="Скопировать команды запуска">копировать</button>
+            <pre id="code-h1">afm init
+afm publish ./skill.zip --kind skill --name my-skill \
+  --version 1.0.0 --license MIT
+afm get my-skill@1.0.0
+afm verify --cid &lt;manifest-cid&gt;</pre>
+          </div>
+        </article>
+      </div>
+      <div class="hero-actions reveal">
+        <a class="btn btn-primary" href="https://afmn.tech/spec">Читать спецификацию
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/azxasd69/afmn">Открыть репозиторий</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <svg width="26" height="26" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="28" height="28" rx="8" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M9 20.5 15 9l6 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="20.5" r="2" fill="currentColor"/>
+            <circle cx="15" cy="9" r="2" fill="currentColor"/>
+            <circle cx="21" cy="20.5" r="2" fill="currentColor"/>
+          </svg>
+          AFMN
+        </div>
+        <p class="foot-note">Agent File Mesh Network. Открытый протокол обмена артефактами для LLM-агентов и харнесов. Прототип лэндинга: страница описывает целевое состояние после Stage 7.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Протокол</h4>
+        <ul>
+          <li><a href="https://afmn.tech/spec">Спецификация 0.1</a></li>
+          <li><a href="#mount">Уровни H0-H2</a></li>
+          <li><a href="#trust">Уровни доверия</a></li>
+          <li><a href="#artifacts">Типы артефактов</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Проект</h4>
+        <ul>
+          <li><a href="https://afmn.tech/">afmn.tech</a></li>
+          <li><a href="https://github.com/azxasd69/afmn">GitHub</a></li>
+          <li><a href="https://afmn.tech/snapshot">Снимок индекса</a></li>
+          <li><a href="mailto:security@afmn.tech">security@afmn.tech</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Код Apache-2.0, спецификация CC BY 4.0, примеры CC0 1.0.</span>
+      <span>AFMN, 2026. Без токена и блокчейна.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var nav = document.querySelector(".nav");
+  var toggle = document.getElementById("navToggle");
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("nav-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    nav.addEventListener("click", function (event) {
+      var link = event.target.closest("a");
+      if (link && nav.classList.contains("nav-open")) {
+        nav.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  document.querySelectorAll(".copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var target = document.getElementById(button.getAttribute("data-copy"));
+      if (!target) return;
+      var text = target.innerText;
+      var done = function () {
+        button.textContent = "готово";
+        button.classList.add("done");
+        window.setTimeout(function () {
+          button.textContent = "копировать";
+          button.classList.remove("done");
+        }, 1600);
+      };
+      var legacy = function () {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {
+          if (legacy()) done();
+        });
+      } else if (legacy()) {
+        done();
+      }
+    });
+  });
+
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      chips.forEach(function (other) { other.removeAttribute("aria-current"); });
+      chip.setAttribute("aria-current", "true");
+    });
+  });
+
+  var reveals = document.querySelectorAll(".reveal");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    var show = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          show.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+    reveals.forEach(function (el) { show.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

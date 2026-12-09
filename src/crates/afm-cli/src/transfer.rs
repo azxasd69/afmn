@@ -1,7 +1,7 @@
 //! Передача артефакта по HTTP Range: куски, докачка, повтор, смена источника.
 
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -67,19 +67,19 @@ pub fn cmd_pull(args: &[String]) -> Result<()> {
         fs::write(&part, b"")?;
     }
 
-    let data = pull_blob(&sources, &artifact, size, chunk_size as usize, &root, &part)?;
+    pull_blob(&sources, &artifact, size, chunk_size as usize, &root, &part)?;
 
     fs::create_dir_all(home_dir.join("manifests"))?;
-    fs::create_dir_all(home_dir.join("blobs"))?;
+    let node = Node::new(&home_dir);
     fs::write(
         home_dir
             .join("manifests")
             .join(format!("{manifest_cid}.json")),
         &raw,
     )?;
-    Node::new(&home_dir).save_blob(&artifact, &data)?;
+    node.save_blob_file(&part, &artifact)?;
     if let Some(path) = &out {
-        fs::write(path, &data)?;
+        fs::copy(node.blob_path(&artifact), path)?;
     }
     let _ = fs::remove_file(&part);
 
@@ -144,6 +144,12 @@ fn fetch_manifest(sources: &[String], cid: &str) -> Result<(Vec<u8>, Value)> {
     Err(anyhow!("манифест не получен: {last}"))
 }
 
+struct Completion {
+    digest: [u8; 32],
+    root: [u8; 32],
+    size: u64,
+}
+
 /// Качает блоб с докачкой. При несовпадении проверки повторяет с нуля один раз.
 fn pull_blob(
     sources: &[String],
@@ -152,13 +158,13 @@ fn pull_blob(
     chunk_size: usize,
     root: &str,
     part: &Path,
-) -> Result<Vec<u8>> {
+) -> Result<Completion> {
     let mut restarted = false;
     loop {
         let resumed = fs::metadata(part).map(|item| item.len()).unwrap_or(0);
-        let data = download(sources, artifact, size, chunk_size, part)?;
-        match verify(&data, artifact, size, root) {
-            Ok(()) => return Ok(data),
+        let done = download(sources, artifact, size, chunk_size, part)?;
+        match verify(&done, artifact, size, root) {
+            Ok(()) => return Ok(done),
             Err(error) => {
                 if resumed > 0 && !restarted {
                     fs::write(part, b"")?;
@@ -171,14 +177,14 @@ fn pull_blob(
     }
 }
 
-/// Скачивает недостающие куски по Range, чередуя источники при сбоях.
+/// Скачивает недостающие куски по Range, считая хеши по мере записи.
 fn download(
     sources: &[String],
     artifact: &str,
     size: u64,
     chunk_size: usize,
     part: &Path,
-) -> Result<Vec<u8>> {
+) -> Result<Completion> {
     if let Some(parent) = part.parent() {
         fs::create_dir_all(parent)?;
     }
@@ -189,7 +195,19 @@ fn download(
     } else {
         existing
     };
-    let mut file = OpenOptions::new().create(true).append(true).open(part)?;
+    let mut file = Some(OpenOptions::new().create(true).append(true).open(part)?);
+    let mut chunker = chunk::StreamChunker::new();
+    if offset > 0 {
+        let mut prefix = fs::File::open(part)?;
+        let mut buffer = [0u8; 65_536];
+        loop {
+            let count = prefix.read(&mut buffer)?;
+            if count == 0 {
+                break;
+            }
+            chunker.update(&buffer[..count]);
+        }
+    }
     let mut failures: Vec<String> = Vec::new();
     while offset < size {
         let end = (offset + chunk_size as u64).min(size);
@@ -205,15 +223,24 @@ fn download(
                             continue;
                         }
                         let take = response.body.len().min((size - offset) as usize);
-                        file.write_all(&response.body[..take])?;
-                        file.flush()?;
+                        let handle = file
+                            .as_mut()
+                            .ok_or_else(|| anyhow!("поток записи закрыт"))?;
+                        handle.write_all(&response.body[..take])?;
+                        handle.flush()?;
+                        chunker.update(&response.body[..take]);
                         offset += take as u64;
                         written = true;
                         break 'attempts;
                     }
                     Ok(response) if response.status == 200 => {
                         if response.body.len() as u64 == size {
-                            return Ok(response.body);
+                            drop(file.take());
+                            fs::write(part, &response.body)?;
+                            let mut whole = chunk::StreamChunker::new();
+                            whole.update(&response.body);
+                            let (digest, root, size) = whole.finish();
+                            return Ok(Completion { digest, root, size });
                         }
                         failures.push(format!(
                             "{url}: Range не поддержан, ответ 200 на {} байт",
@@ -233,30 +260,30 @@ fn download(
             return Err(anyhow!("кусок {offset} не получен: {last}"));
         }
     }
-    Ok(fs::read(part)?)
+    let (digest, root, size) = chunker.finish();
+    Ok(Completion { digest, root, size })
 }
 
 /// Сверяет размер, CID байтов и корень дерева кусков.
-fn verify(data: &[u8], artifact: &str, size: u64, root: &str) -> Result<()> {
-    if data.len() as u64 != size {
+fn verify(done: &Completion, artifact: &str, size: u64, root: &str) -> Result<()> {
+    if done.size != size {
         return Err(anyhow!(
             "размер не совпал: получено {}, ожидалось {size}",
-            data.len()
+            done.size
         ));
     }
-    let actual_cid = cid_mod::cid_raw(data);
+    let actual_cid = cid_mod::cid_raw_from_sha256(&done.digest);
     if actual_cid != artifact {
         return Err(anyhow!(
             "CID байтов не совпал: {actual_cid} вместо {artifact}"
         ));
     }
-    let actual_root = chunk::root_hex(data);
+    let actual_root = hex::encode(done.root);
     if actual_root != root {
         return Err(anyhow!("chunk_root не совпал: {actual_root} вместо {root}"));
     }
     Ok(())
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -342,6 +369,16 @@ mod tests {
         (0..size).map(|index| (index % 251) as u8).collect()
     }
 
+    fn assert_complete(done: &Completion, data: &[u8], part: &Path) {
+        assert_eq!(done.size, data.len() as u64);
+        assert_eq!(
+            cid_mod::cid_raw_from_sha256(&done.digest),
+            cid_mod::cid_raw(data)
+        );
+        assert_eq!(hex::encode(done.root), chunk::root_hex(data));
+        assert_eq!(fs::read(part).unwrap(), data);
+    }
+
     #[test]
     fn downloads_by_ranges() {
         let data = sample(700_000);
@@ -355,7 +392,7 @@ mod tests {
             &part,
         )
         .unwrap();
-        assert_eq!(got, data);
+        assert_complete(&got, &data, &part);
         assert_eq!(*server.starts.lock().unwrap(), vec![0, 262_144, 524_288]);
         let _ = fs::remove_file(part);
     }
@@ -374,7 +411,7 @@ mod tests {
             &part,
         )
         .unwrap();
-        assert_eq!(got, data);
+        assert_complete(&got, &data, &part);
         assert_eq!(*server.starts.lock().unwrap(), vec![262_144, 524_288]);
         let _ = fs::remove_file(part);
     }
@@ -396,7 +433,7 @@ mod tests {
             &part,
         )
         .unwrap();
-        assert_eq!(got, data);
+        assert_complete(&got, &data, &part);
         let _ = fs::remove_file(part);
     }
 
@@ -416,7 +453,7 @@ mod tests {
             &part,
         )
         .unwrap();
-        assert_eq!(got, data);
+        assert_complete(&got, &data, &part);
         assert_eq!(*server.starts.lock().unwrap(), vec![262_144, 0, 262_144]);
         let _ = fs::remove_file(part);
     }

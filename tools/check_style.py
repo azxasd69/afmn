@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SKIP_DIRS = {".git", "target", "node2", ".node2", ".publish", "backup", ".monitor"}
+SKIP_DIRS = {".git", "target", "node2", ".node2", ".publish", "backup", ".monitor", ".office-verify"}
 SKIP_FILES = {"LICENSE", "NOTICE", "COPYING"}
 
 FORBIDDEN = {

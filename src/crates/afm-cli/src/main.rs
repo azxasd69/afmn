@@ -6,7 +6,7 @@ mod p2p;
 mod push_cmd;
 mod transfer;
 
-use std::io::Write;
+use std::io::{Read, Write};
 use std::net::ToSocketAddrs;
 use std::path::{Path, PathBuf};
 
@@ -158,7 +158,8 @@ fn cmd_publish(args: &[String]) -> Result<()> {
         .filter(|item| !item.starts_with("--"))
         .ok_or_else(|| anyhow!("нужен путь к файлу"))?;
     let node = Node::new(home(args));
-    let data = std::fs::read(path)?;
+    let mut file = std::fs::File::open(path)?;
+    let size = file.metadata()?.len();
     let default_name = Path::new(path)
         .file_stem()
         .and_then(|value| value.to_str())
@@ -184,14 +185,36 @@ fn cmd_publish(args: &[String]) -> Result<()> {
     };
     let did = node.did()?;
     let key = node.load_key()?;
-    let manifest = manifest::build(&data, &meta, &did)?;
+    let mut stream = node.blob_stream(size)?;
+    let mut chunker = chunk::StreamChunker::new();
+    let mut buffer = vec![0u8; chunk::CHUNK_SIZE];
+    let mut filled = 0usize;
+    loop {
+        let count = file.read(&mut buffer[filled..])?;
+        if count == 0 {
+            break;
+        }
+        filled += count;
+        if filled == buffer.len() {
+            chunker.update(&buffer[..filled]);
+            stream.write_all(&buffer[..filled])?;
+            filled = 0;
+        }
+    }
+    if filled > 0 {
+        chunker.update(&buffer[..filled]);
+        stream.write_all(&buffer[..filled])?;
+    }
+    let (digest, root, read_size) = chunker.finish();
+    if read_size != size {
+        return Err(anyhow!("файл изменился во время публикации"));
+    }
+    let artifact = cid_mod::cid_raw_from_sha256(&digest);
+    let root_hex = hex::encode(root);
+    stream.finish(&artifact)?;
+    let manifest = manifest::build_from(size, &root_hex, &artifact, &meta, &did)?;
     let manifest = manifest::sign(manifest, &key, &did)?;
     let cid = node.save_manifest(&manifest)?;
-    let artifact = manifest["artifact"]
-        .as_str()
-        .ok_or_else(|| anyhow!("в манифесте нет artifact"))?
-        .to_string();
-    node.save_blob(&artifact, &data)?;
     println!("artifact: {artifact}");
     println!("manifest: {cid}");
     println!(

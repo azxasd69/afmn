@@ -35,7 +35,7 @@ cd src
 cargo test
 ```
 
-57 тестов: 41 unit ядра (CID, JCS, Меркл, DID, подпись, манифест, хранилище, provider record, снимок, поиск, bencode, SHA-1, KRPC, компактные адреса, дистанция, пять про Nostr), 8 интеграционных (эталонный пример, демо-байты, подмена, круговой сценарий и 4 набора векторов) 4 unit индексера (префикс, Range, экранирование, разбиение CID между воркерами) и 4 unit CLI (разбор ответа HTTP, chunked, bootstrap libp2p). Ручные смоуки: `smoke-nostr.ps1` (объявление в релее и импорт в пустой индексер) `smoke-ipfs.ps1` (провайдер и искатель через IPFS DHT) и `smoke-p2p.ps1` (обмен ANNOUNCE и RECEIPT по libp2p) и `smoke-equivalence.ps1` (один манифест по HTTP, libp2p и Matrix даёт один CID).
+69 тестов: 49 unit ядра (CID, JCS, Меркл и фронт дерева, DID, подпись, манифест, хранилище, потоковая запись блоба, provider record, снимок, поиск, bencode, SHA-1, KRPC, компактные адреса, дистанция, пять про Nostr), 8 unit CLI (HTTP, передача по Range, bootstrap libp2p), 8 интеграционных (эталонный пример, демо-байты, подмена, круговой сценарий и 4 набора векторов) и 4 unit индексера (префикс, Range, экранирование, разбиение CID между воркерами). Ручные смоуки: `smoke-nostr.ps1`, `smoke-ipfs.ps1`, `smoke-p2p.ps1`, `smoke-equivalence.ps1`, `smoke-transfer.ps1` (куски, докачка, смена источника), `smoke-large-transfer.ps1` (80 МБ, потоковые PUT и GET) и `smoke-pull.ps1`.
 
 ## Тесты пилота
 

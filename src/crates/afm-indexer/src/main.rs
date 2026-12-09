@@ -15,7 +15,9 @@ use afm_core::store::Node;
 use afm_core::util::now_rfc3339;
 use serde_json::{json, Value};
 
-const MAX_BODY: usize = 64 * 1024 * 1024;
+const MAX_BODY: usize = 4 * 1024 * 1024;
+const MAX_BLOB_BODY: u64 = 16 * 1024 * 1024 * 1024;
+const MAX_CONNECTIONS: usize = 32;
 
 struct State {
     node: Node,
@@ -34,6 +36,7 @@ struct Response {
     status: &'static str,
     content_type: &'static str,
     body: Vec<u8>,
+    stream: Option<(std::fs::File, u64)>,
     extra: Vec<(&'static str, String)>,
 }
 
@@ -43,6 +46,7 @@ impl Response {
             status,
             content_type: "application/json; charset=utf-8",
             body: value.to_string().into_bytes(),
+            stream: None,
             extra: Vec::new(),
         }
     }
@@ -52,6 +56,7 @@ impl Response {
             status: "200 OK",
             content_type: "text/html; charset=utf-8",
             body: body.into_bytes(),
+            stream: None,
             extra: Vec::new(),
         }
     }
@@ -61,6 +66,7 @@ impl Response {
             status: "200 OK",
             content_type: "text/plain; charset=utf-8",
             body: body.into_bytes(),
+            stream: None,
             extra: Vec::new(),
         }
     }
@@ -70,8 +76,17 @@ impl Response {
             status: "200 OK",
             content_type: "application/octet-stream",
             body,
+            stream: None,
             extra: Vec::new(),
         }
+    }
+}
+
+struct ActiveGuard(Arc<AtomicUsize>);
+
+impl Drop for ActiveGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
     }
 }
 
@@ -179,11 +194,21 @@ fn run() -> Result<(), String> {
 
     let listener = TcpListener::bind(&addr).map_err(|error| format!("{addr}: {error}"))?;
     println!("afm-indexer слушает http://{addr}, записей {count}, did {did}");
+    let active = Arc::new(AtomicUsize::new(0));
     for stream in listener.incoming() {
         match stream {
-            Ok(stream) => {
+            Ok(mut stream) => {
+                if active.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
+                    active.fetch_sub(1, Ordering::SeqCst);
+                    let response =
+                        Response::json("503 Service Unavailable", json!({"error": "busy"}));
+                    let _ = write_response(&mut stream, response);
+                    continue;
+                }
                 let state = Arc::clone(&state);
+                let guard = ActiveGuard(Arc::clone(&active));
                 std::thread::spawn(move || {
+                    let _guard = guard;
                     if let Err(error) = handle(stream, state) {
                         eprintln!("запрос: {error}");
                     }
@@ -339,6 +364,10 @@ fn handle(mut stream: TcpStream, state: Shared) -> std::io::Result<()> {
             }
         }
     }
+    if method == "PUT" && target.contains("/v0.1/blobs/") {
+        let response = put_blob_stream(&mut reader, &target, content_length as u64, &token, &state);
+        return write_response(&mut stream, response);
+    }
     if content_length > MAX_BODY {
         let response = Response::json("413 Payload Too Large", json!({"error": "bad_size"}));
         return write_response(&mut stream, response);
@@ -353,11 +382,15 @@ fn handle(mut stream: TcpStream, state: Shared) -> std::io::Result<()> {
 }
 
 fn write_response(stream: &mut TcpStream, response: Response) -> std::io::Result<()> {
+    let length = match &response.stream {
+        Some((_, length)) => *length,
+        None => response.body.len() as u64,
+    };
     let mut header = format!(
         "HTTP/1.1 {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n",
         response.status,
         response.content_type,
-        response.body.len()
+        length
     );
     for (name, value) in &response.extra {
         header.push_str(&format!("{name}: {value}\r\n"));
@@ -368,7 +401,12 @@ fn write_response(stream: &mut TcpStream, response: Response) -> std::io::Result
     }
     header.push_str("\r\n");
     stream.write_all(header.as_bytes())?;
-    stream.write_all(&response.body)?;
+    match response.stream {
+        Some((mut file, length)) => {
+            std::io::copy(&mut (&mut file).take(length), stream)?;
+        }
+        None => stream.write_all(&response.body)?,
+    }
     stream.flush()
 }
 
@@ -423,7 +461,6 @@ fn route(
         ("PUT", path) if path.starts_with("/v0.1/manifests/") => {
             put_manifest(path, body, token, state)
         }
-        ("PUT", path) if path.starts_with("/v0.1/blobs/") => put_blob(path, body, token, state),
         ("POST", "/announce") => announce(body, token, state),
         ("POST", "/") => Response::json("202 Accepted", json!({"status": "ignored"})),
         _ => Response::json("404 Not Found", json!({"error": "not_found"})),
@@ -607,6 +644,7 @@ fn manifest_file(path: &str, state: &Shared) -> Response {
             status: "200 OK",
             content_type: "application/json; charset=utf-8",
             body: bytes,
+            stream: None,
             extra: Vec::new(),
         },
         Err(_) => Response::json("404 Not Found", json!({"error": "not_found"})),
@@ -637,6 +675,7 @@ fn artifact(path: &str, state: &Shared) -> Response {
                     &guard.prefix,
                 )
                 .into_bytes(),
+                stream: None,
                 extra: Vec::new(),
             }
         }
@@ -729,10 +768,7 @@ fn blob(path: &str, range: &str, state: &Shared) -> Response {
     if file.seek(SeekFrom::Start(start)).is_err() {
         return Response::json("500 Internal Server Error", json!({"error": "seek"}));
     }
-    let mut data = vec![0u8; (end - start + 1) as usize];
-    if file.read_exact(&mut data).is_err() {
-        return Response::json("500 Internal Server Error", json!({"error": "read"}));
-    }
+    let length = end - start + 1;
     let partial = !range.is_empty() && range.starts_with("bytes=");
     Response {
         status: if partial {
@@ -741,7 +777,8 @@ fn blob(path: &str, range: &str, state: &Shared) -> Response {
             "200 OK"
         },
         content_type: "application/octet-stream",
-        body: data,
+        body: Vec::new(),
+        stream: Some((file, length)),
         extra: vec![
             ("Accept-Ranges", "bytes".to_string()),
             ("Content-Range", format!("bytes {start}-{end}/{size}")),
@@ -845,13 +882,30 @@ fn put_manifest(path: &str, body: &[u8], token: &str, state: &Shared) -> Respons
     )
 }
 
-fn put_blob(path: &str, body: &[u8], token: &str, state: &Shared) -> Response {
+fn put_blob_stream(
+    reader: &mut impl Read,
+    path: &str,
+    size: u64,
+    token: &str,
+    state: &Shared,
+) -> Response {
     let cid = path.rsplit('/').next().unwrap_or("");
-    if !afm_core::cid::is_cid(cid) {
+    if !cid::is_cid(cid) {
         return Response::json("400 Bad Request", json!({"error": "bad_cid"}));
     }
-    let guard = match state.lock() {
-        Ok(guard) => guard,
+    if size == 0 {
+        return Response::json("413 Payload Too Large", json!({"error": "bad_size"}));
+    }
+    if size > MAX_BLOB_BODY {
+        return Response::json("413 Payload Too Large", json!({"error": "bad_size"}));
+    }
+    let home = match state.lock() {
+        Ok(guard) => {
+            if !authorized(&guard, token) {
+                return Response::json("403 Forbidden", json!({"error": "forbidden"}));
+            }
+            guard.node.home().to_path_buf()
+        }
         Err(error) => {
             return Response::json(
                 "500 Internal Server Error",
@@ -859,21 +913,46 @@ fn put_blob(path: &str, body: &[u8], token: &str, state: &Shared) -> Response {
             )
         }
     };
-    if !authorized(&guard, token) {
-        return Response::json("403 Forbidden", json!({"error": "forbidden"}));
+    let node = Node::new(home);
+    let mut stream = match node.blob_stream(size) {
+        Ok(stream) => stream,
+        Err(error) => {
+            return Response::json(
+                "500 Internal Server Error",
+                json!({"error": error.to_string()}),
+            )
+        }
+    };
+    let mut chunker = afm_core::chunk::StreamChunker::new();
+    let mut buffer = vec![0u8; 65_536];
+    let mut left = size;
+    while left > 0 {
+        let want = left.min(buffer.len() as u64) as usize;
+        if reader.read_exact(&mut buffer[..want]).is_err() {
+            return Response::json("400 Bad Request", json!({"error": "short_body"}));
+        }
+        chunker.update(&buffer[..want]);
+        if stream.write_all(&buffer[..want]).is_err() {
+            return Response::json("500 Internal Server Error", json!({"error": "save"}));
+        }
+        left -= want as u64;
     }
-    if body.is_empty() {
-        return Response::json("413 Payload Too Large", json!({"error": "bad_size"}));
+    let (digest, _root, read) = chunker.finish();
+    if read != size {
+        return Response::json("400 Bad Request", json!({"error": "short_body"}));
     }
-    if afm_core::cid::cid_raw(body) != cid {
+    let artifact = cid::cid_raw_from_sha256(&digest);
+    if artifact != cid {
         return Response::json("400 Bad Request", json!({"error": "cid_mismatch"}));
     }
-    if guard.node.save_blob(cid, body).is_err() {
+    if stream.finish(&artifact).is_err() {
         return Response::json("500 Internal Server Error", json!({"error": "save"}));
     }
-    Response::json("201 Created", json!({"status": "stored", "artifact": cid}))
+    Response::json(
+        "201 Created",
+        json!({"status": "stored", "artifact": artifact}),
+    )
 }
-
 fn announce(body: &[u8], token: &str, state: &Shared) -> Response {
     let mut guard = match state.lock() {
         Ok(guard) => guard,

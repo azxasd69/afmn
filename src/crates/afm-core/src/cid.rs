@@ -8,7 +8,12 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
 
 /// CIDv1, codec raw (0x55), multihash sha2-256.
 pub fn cid_raw(data: &[u8]) -> String {
-    encode(&[0x01, 0x55, 0x12, 0x20], &sha256(data))
+    cid_raw_from_sha256(&sha256(data))
+}
+
+/// CIDv1 raw из готового SHA-256, без повторного хеширования.
+pub fn cid_raw_from_sha256(digest: &[u8; 32]) -> String {
+    encode(&[0x01, 0x55, 0x12, 0x20], digest)
 }
 
 /// CIDv1, codec json (0x0200), multihash sha2-256.
@@ -67,6 +72,11 @@ mod tests {
     #[test]
     fn json_cid_starts_with_bagaai() {
         assert!(cid_json(b"{}").starts_with("bagaai"));
+    }
+
+    #[test]
+    fn cid_from_digest_matches_raw() {
+        assert_eq!(cid_raw_from_sha256(&sha256(b"abc")), cid_raw(b"abc"));
     }
 
     #[test]

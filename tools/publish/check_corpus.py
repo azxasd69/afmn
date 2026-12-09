@@ -42,14 +42,24 @@ def local_cid(afm: Path, path: Path) -> str:
     raise SystemExit(f"{path}: нет строки artifact")
 
 
+def version_key(value: str) -> tuple:
+    parts = []
+    for part in str(value).split("."):
+        try:
+            parts.append(int(part))
+        except ValueError:
+            parts.append(0)
+    return tuple(parts)
+
+
 def fetch(base: str, name: str) -> dict | None:
     query = urllib.parse.urlencode({"q": name, "limit": 50})
     with urllib.request.urlopen(f"{base}/v0.1/search?{query}", timeout=30) as response:
         data = json.loads(response.read().decode("utf-8"))
-    for item in data.get("items", []):
-        if item.get("name") == name:
-            return item
-    return None
+    matches = [item for item in data.get("items", []) if item.get("name") == name]
+    if not matches:
+        return None
+    return max(matches, key=lambda item: version_key(item.get("version", "")))
 
 
 def main() -> int:

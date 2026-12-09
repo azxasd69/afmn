@@ -171,7 +171,7 @@
     "extensions": {
       "type": "object",
       "additionalProperties": true,
-      "description": "Расширения, не входящие в ядро."
+      "description": "Расширения, не входящие в ядро. afm.bundle описан в разделе 5.5 спецификации."
     }
   },
   "$defs": {

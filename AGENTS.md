@@ -11,6 +11,8 @@
 5. `docs/decisions/` - принятые решения.
 6. `docs/research/technology-notes.md` - исследование.
 7. `docs/plan-large-artifacts.md` - план для крупных артефактов (AFMN-309 - AFMN-312), читать при работе с передачей, публикацией и хранением.
+8. `docs/open-questions.md` - открытые вопросы и предложения по решениям.
+9. `docs/analysis-harness-subsystem.md` - подсистема артефактов для харнесов, уровни H0-H2 и приоритеты Stage 5A-7.
 
 ## Главные правила
 
@@ -94,7 +96,7 @@ cd /mnt/d/AFM/src && CARGO_TARGET_DIR=/root/afmn-target cargo build --release --
 
 Обнаружение через публичный DHT (нужен выход в интернет): `afm dht-ping`, `afm dht-get <manifest-cid>`, `afm dht-announce <manifest-cid> --port 443`. Найденные адреса - подсказки, манифест всё равно проверяется по подписи и CID.
 
-Деплой на VPS: `tools\vps\vps.py put <бинарь> /root/afm-indexer.new`, затем установка в `/opt/afm/bin/afm-indexer` и `systemctl restart afm-indexer`; юнит и данные - в резервной копии `/root/afm-backup-<метка>` (ADR-0013). Перезапуск зеркала: `systemctl restart afm-indexer-mirror`.
+Деплой на VPS: локальный скрипт `tools\vps\vps.py` в репозиторий не входит; скопировать бинарь в `/root/afm-indexer.new`, установить в `/opt/afm/bin/afm-indexer` и выполнить `systemctl restart afm-indexer`; юнит и данные - в резервной копии `/root/afm-backup-<метка>` (ADR-0013). Перезапуск зеркала: `systemctl restart afm-indexer-mirror`.
 
 Провайдеры CID: `curl -fsS https://afmn.tech/providers/<manifest-cid>` (кэш 60 с, при недоступности DHT 503). Проверка: `pwsh -NoProfile -File tests/smoke-providers.ps1`.
 

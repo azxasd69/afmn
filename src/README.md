@@ -1,14 +1,14 @@
 # Реализация AFMN на Rust
 
-**Статус:** Stage 1 закрыт; Stage 2 в работе: provider records, локальный поиск, подписанные снимки индекса, индексер с HTTP API, обнаружение через BitTorrent DHT (ADR-0014) и зеркало на `/mirror/`. Пилотный узел на VPS работает на `afm-indexer` (ADR-0013).
-**Связь:** `spec/afmn-v0.1.md` (приложение A, разделы 7.4 и 7.5), `docs/02-architecture.md`, `PLAN.md`, `docs/decisions/ADR-0005-rust-core.md`, `docs/decisions/ADR-0012-indexer-snapshots.md`, `docs/decisions/ADR-0014-dht-discovery.md`.
+**Статус:** Stage 1 и Stage 2 закрыты. Stage 3 в работе: `afm pull` по HTTP Range и потоковая публикация (AFMN-309); остальные транспорты и приём частями - в работе.
+**Связь:** `spec/afmn-v0.1.md` (приложение A, разделы 7-9), `docs/02-architecture.md`, `PLAN.md`, `docs/plan-large-artifacts.md`, `docs/decisions/ADR-0005-rust-core.md`, `ADR-0012` - `ADR-0020`.
 
 ## Состав
 
 | Крейт | Модули | Ответственность |
 |---|---|---|
-| `afm-core` | `cid`, `chunk`, `util`, `did`, `crypto`, `manifest`, `store`, `discovery`, `index`, `snapshot`, `bencode`, `sha1`, `dht` | CID, JCS, дерево Меркла, DID, подпись Ed25519, манифест, локальное хранилище, provider records, поиск, снимки индекса, bencode, SHA-1, BitTorrent DHT |
-| `afm-cli` | `main` | команды `init`, `publish`, `fetch`, `verify`, `cat`, `list`, `search`, `provider`, `check-provider`, `snapshot`, `check-snapshot`, `merge`, `dht-ping`, `dht-get`, `dht-announce`, `id` |
+| `afm-core` | `bencode`, `chunk`, `cid`, `crypto`, `dht`, `did`, `discovery`, `error`, `index`, `manifest`, `message`, `nostr`, `sha1`, `snapshot`, `store`, `util` | CID, JCS, дерево Меркла и потоковый чанкер, DID, подпись Ed25519, манифест, локальное хранилище, provider records, поиск, снимки индекса, конверт сообщений, Nostr, bencode, SHA-1, BitTorrent DHT |
+| `afm-cli` | `httpc`, `ipfs`, `main`, `matrix_cmd`, `nostr_cmd`, `p2p`, `push_cmd`, `transfer` | команды `afm`, HTTP-клиент, IPFS DHT, Matrix, Nostr, libp2p, отправка в индексер, передача по Range |
 | `afm-indexer` | `main` | HTTP-индексер: портал, `health` и `healthz`, `spec`, `snapshot`, `search`, `manifest`, `artifact`, `blob` (Range), запись `PUT` и `announce` |
 
 Зависимости ядра: `serde_json`, `sha2`, `ed25519-dalek`, `bs58`, `base64`, `data-encoding`, `hex`, `getrandom`, `thiserror`. В CLI добавлен `anyhow`.
@@ -37,8 +37,10 @@ afm init [--home DIR]
 afm publish FILE [--kind TYPE] [--name NAME] [--version V] [--license L]
                [--description TEXT] [--tags a,b] [--media-type MIME] [--home DIR]
 afm verify FILE | --cid CID [--home DIR]
+afm cid FILE [--json]
 afm fetch CID [--out FILE] [--home DIR]
 afm cat CID [--out FILE] [--home DIR]
+afm pull CID [--from URL] [--from URL] [--out FILE] [--no-resume] [--json] [--home DIR]
 afm list [--home DIR]
 afm search [TEXT] [--kind T] [--tag T] [--author DID] [--license L] [--limit N] [--home DIR]
 afm provider CID --transport URL [--transport URL] [--ttl SECONDS] [--home DIR]
@@ -49,8 +51,15 @@ afm dht-ping [--node HOST:PORT]
 afm dht-get CID
 afm dht-announce CID --port PORT
 afm merge URL|FILE [URL|FILE ...] [--kind T] [--tag T] [--limit N]
-afm id [--home DIR]
 afm conform [--vectors DIR]
+afm id [--home DIR]
+afm nostr-key | nostr-announce CID --relay URL | nostr-find --relay URL
+afm nostr-watch --relay URL | nostr-import --relay URL --indexer URL
+afm ipfs-provide CID [--listen ADDR] | ipfs-find CID | resolve CID [--no-bt|--no-ipfs]
+afm p2p-serve --listen ADDR --home DIR | p2p-send CID --peer ADDR --home DIR
+afm matrix-login --homeserver URL --user U --password P
+afm matrix-room [--alias afmn] | matrix-announce CID | matrix-find | matrix-import
+afm push CID --indexer URL --token-file F
 ```
 
 Пример:
@@ -104,7 +113,7 @@ POST /announce                 объявление манифеста, нуже
 
 ## Что проверено
 
-- 41 unit-тест ядра (включая конверт сообщений), 4 unit-теста CLI (HTTP-клиент и bootstrap libp2p), 8 интеграционных (включая 4 набора векторов) и 4 unit-теста индексера, всего 57. Сетевой адаптер IPFS DHT (`ipfs.rs`) использует libp2p и живёт только в CLI.
+- 49 unit-тестов ядра (включая конверт сообщений, фронт Меркла и потоковый чанкер), 8 unit-тестов CLI (HTTP-клиент, передача по Range, bootstrap libp2p), 8 интеграционных (включая 4 набора векторов) и 4 unit-теста индексера, всего 69. Сетевой адаптер IPFS DHT (`ipfs.rs`) использует libp2p и живёт только в CLI.
 - Векторы `tests/vectors` (CID, JCS, Меркл, Ed25519) проверяются тестом и командой `afm conform`.
 - Подпись эталонного `examples/manifest.example.json` проверяется, CID манифеста начинается с `bagaai`.
 - Байты демонстрационного артефакта дают CID `bafkreiasdhhozqd3rd24g3hzl6mokthrtlaa2fcra6akqyixd5s3a3ltt4` и `chunk_root` `f0528212a7915c1995303c17fbf48a461c4d00a9e72ad1cad8c72a8cd704b4da`.
